@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微澜 · 偏头痛记录 iOS · 拇指热区 + 半屏弹窗版原型 HTML</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+      background: #1c1c20;
+      color: #e5e2ed;
+      min-height: 100vh;
+    }
+
+    /* Workspace Top Toolbar */
+    .workspace-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(20, 20, 24, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #2d2c35;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f0ecf9;
+    }
+
+    .toolbar-badge {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #2b243f;
+      border: 1px solid #534578;
+      color: #d3c6f8;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #111115;
+      border: 1px solid #2b2a33;
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #9e9ba8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: #3b3154;
+      color: #f1ecff;
+    }
+
+    .tool-btn {
+      border: 1px solid #383449;
+      background: #1f1d29;
+      color: #e5e2ed;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      background: #2c283b;
+      border-color: #5a4e7c;
+    }
+
+    /* Figma Section Stage */
+    .canvas-stage {
+      padding: 26px 24px 56px;
+      overflow-x: auto;
+    }
+
+    .canvas-stage.hidden {
+      display: none;
+    }
+
+    .figma-section {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 18px;
+      background: #2a2a2f;
+      border: 1px solid #3b3b42;
+      border-radius: 20px;
+      padding: 24px 32px 32px;
+      min-width: min-content;
+    }
+
+    .section-label-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #d6d3e2;
+      background: #1b1b20;
+      border: 1px solid #383742;
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    .screens-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 36px;
+    }
+
+    .screen-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 393px;
+      flex-shrink: 0;
+    }
+
+    .screen-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .screen-frame-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #bdb9ca;
+    }
+
+    .copy-single-btn {
+      border: 1px solid #3c3a46;
+      background: #1e1d24;
+      color: #c7c3d4;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .copy-single-btn:hover {
+      background: #302b40;
+      color: #fff;
+    }
+
+    /* Interactive Stage */
+    .interactive-stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 48px;
+      gap: 16px;
+    }
+
+    .interactive-stage.visible {
+      display: flex;
+    }
+
+    .flow-step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 760px;
+    }
+
+    .jump-pill {
+      border: 1px solid #2f2d3b;
+      background: #15151a;
+      color: #a5a2b2;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .jump-pill.active {
+      background: #3b3154;
+      border-color: #7767a2;
+      color: #f0ebff;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       iOS Device Frame (393 x 852)
+       ===================================================================== */
+    .ios-screen {
+      width: 393px;
+      height: 852px;
+      background: #0a0a0c;
+      border-radius: 44px;
+      border: 1px solid #282730;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      color: #e5e2ed;
+      user-select: none;
+    }
+
+    .status-bar {
+      height: 62px;
+      width: 100%;
+      padding: 16px 26px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .status-time {
+      font-family: "Inter", -apple-system, sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+      color: #f2effa;
+      margin-top: 3px;
+    }
+
+    .dynamic-island {
+      width: 124px;
+      height: 35px;
+      background: #000000;
+      border-radius: 20px;
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      border: 1px solid #16161a;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      color: #e5e2ed;
+    }
+
+    .screen-body {
+      flex: 1;
+      padding: 9px 22px 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .screen-body.space-between {
+      justify-content: space-between;
+    }
+
+    .screen-body.scrollable {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .screen-body.scrollable::-webkit-scrollbar {
+      display: none;
+    }
+
+    .top-date-row {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .app-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #eeeafa;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: .13em;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #a3a1ad;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px 0;
+    }
+
+    .quick-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .circle-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #222228;
+      background: #141418;
+    }
+
+    .circle-icon-btn.moon-active {
+      background: #1a1823;
+      border-color: #262334;
+    }
+
+    .card {
+      background: #141418;
+      border: 1px solid #222228;
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    /* Upper Home Area: Weather + Lightweight Reassurance Strip */
+    .home-top-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .weather-card {
+      height: 248px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 18px 14px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #e5e2ed;
+    }
+
+    .weather-metrics {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr 0.8fr;
+      margin-top: 6px;
+    }
+
+    .metric-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-col.bordered {
+      border-left: 1px solid #222228;
+      padding-left: 14px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: #8f8c9b;
+    }
+
+    .metric-val {
+      font-family: "Inter", -apple-system, sans-serif;
+      font-size: 25px;
+      font-weight: 600;
+      color: #e8e5f0;
+      letter-spacing: -0.6px;
+      line-height: 30px;
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 400;
+      color: #8f8c9b;
+      margin-left: 2px;
+    }
+
+    .metric-delta {
+      font-size: 12px;
+      font-weight: 500;
+      color: #d69850;
+    }
+
+    .trend-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .trend-caption {
+      font-size: 12px;
+      color: #8f8c9b;
+    }
+
+    .trend-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #8f8c9b;
+    }
+
+    /* Quick Reassurance Mini Grid (Suggested Upper Slot) */
+    .quick-status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-stat-card {
+      background: #141418;
+      border: 1px solid #222228;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mini-stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ece9f6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =====================================================================
+       Thumb-Zone Bottom Capture Stack (补记发作 small above + 立即记录 bottom)
+       ===================================================================== */
+    .bottom-thumb-capture {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .top-minor-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .compact-past-pill {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: #141418;
+      border: 1px solid #272631;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #bdbac8;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .compact-past-pill:hover {
+      background: #1b1a22;
+      border-color: #3a374a;
+    }
+
+    .primary-capture-btn {
+      width: 100%;
+      height: 88px;
+      border-radius: 23px;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0) 0 0 / 10px 10px,
+        #2d2740;
+      border: 1px solid #594e74;
+      padding: 0 18px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease;
+    }
+
+    .primary-capture-btn:active {
+      transform: scale(0.99);
+    }
+
+    .primary-capture-btn.ongoing-state {
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0) 0 0 / 10px 10px,
+        #2c2343;
+      border-color: #7762ae;
+    }
+
+    .icon-well {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: #3a3350;
+      border: 1px solid #564b73;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ongoing-state .icon-well {
+      background: #3c305c;
+      border-color: #69569c;
+    }
+
+    .capture-copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .capture-main-title {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 29px;
+      color: #eeeaf9;
+    }
+
+    .capture-sub {
+      font-size: 13px;
+      line-height: 18px;
+      color: #b5b0c4;
+    }
+
+    .ongoing-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #b8a3f8;
+      box-shadow: 0 0 8px rgba(184, 163, 248, 0.65);
+      flex-shrink: 0;
+    }
+
+    .ongoing-title-text {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 27px;
+      color: #f2eeff;
+    }
+
+    .mini-timer-pill {
+      font-family: "Inter", -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #d4c7fb;
+      background: #1e182e;
+      border: 1px solid #504278;
+      border-radius: 9px;
+      padding: 2px 8px;
+      line-height: 16px;
+    }
+
+    /* =====================================================================
+       Half-Screen Bottom Sheet (半屏弹窗 + 右下角拇指「开始」按钮)
+       ===================================================================== */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 4, 7, 0.64);
+      backdrop-filter: blur(3px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      z-index: 20;
+    }
+
+    .bottom-sheet {
+      max-height: 100%; overflow-y: auto;
+      width: 100%;
+      background: #131318;
+      border-top: 1px solid #2f2c3d;
+      border-radius: 28px 28px 0 0;
+      padding: 10px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.68);
+    }
+
+    .bottom-sheet > * { flex-shrink: 0; }
+    .sheet-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: 2px;
+      background: #3b3948;
+      margin: 0 auto 2px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f0ecfa;
+    }
+
+    .sheet-block {
+      background: #18181f;
+      border: 1px solid #272632;
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e5e2ed;
+    }
+
+    .muted-xs {
+      font-size: 12px;
+      color: #9e9bad;
+    }
+
+    .pain-scale-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .pain-cell {
+      height: 40px;
+      border-radius: 11px;
+      background: #121217;
+      border: 1px solid #2e2c38;
+      color: #bdb9ca;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pain-cell.selected {
+      background: #3d3258;
+      border-color: #7d6bb0;
+      color: #f2ecff;
+      font-weight: 700;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: #121217;
+      border: 1px solid #2e2c38;
+      color: #bdb9ca;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .tag-chip.selected {
+      background: #3d3258;
+      border-color: #7d6bb0;
+      color: #f2ecff;
+      font-weight: 600;
+    }
+
+    .tag-list:empty { display: none; }
+    .tag-list { max-height: 100px; overflow-y: auto; }
+    .tag-chip, .js-summary-med, .js-summary-triggers {
+      max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap;
+    }
+    .js-summary-med, .js-summary-triggers { max-height: 80px; overflow-y: auto; }
+    .js-summary-med { max-width: 70%; text-align: right; }
+    .tag-chip::after { content: "×"; margin-left: 4px; font-size: 15px; }
+    .tag-entry { display: flex; gap: 8px; margin-top: 8px; }
+    .tag-entry button {
+      background: #3d3258; color: #eee7ff; border: 0; border-radius: 11px;
+      padding: 0 15px; cursor: pointer; flex: none; font-weight: 600;
+    }
+    .tag-input:focus { border-color: #9982dc; }
+    .tag-input {
+      min-width: 0; flex: 1; height: 40px;
+      background: #101015;
+      border: 1px solid #2f2d3a;
+      border-radius: 11px;
+      padding: 9px 11px;
+      color: #d4d0e0;
+      font-size: 13px;
+      line-height: 18px;
+
+      outline: none;
+      font-family: inherit;
+    }
+
+    /* Bottom-Right Thumb-Friendly Action Row in Sheet */
+    .sheet-bottom-actions {
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-sheet-cancel {
+      height: 52px;
+      border-radius: 17px;
+      background: #1c1b23;
+      border: 1px solid #2f2d3b;
+      color: #a9a6b8;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sheet-start-right {
+      height: 52px;
+      border-radius: 17px;
+      background: #47396b;
+      border: 1px solid #826eb8;
+      color: #f7f4ff;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(45, 32, 82, 0.45);
+    }
+
+    /* Ongoing Detail Page */
+    .timer-hero-card {
+      background: #201c2d;
+      border: 1px solid #37304b;
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .timer-status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #c6b8f1;
+    }
+
+    .timer-big-digits {
+      font-family: "Inter", -apple-system, sans-serif;
+      font-size: 42px;
+      font-weight: 600;
+      line-height: 48px;
+      letter-spacing: -1.5px;
+      color: #e5e2ed;
+    }
+
+    .summary-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e5e2ed;
+    }
+
+    .summary-item-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: #a5a2b2;
+    }
+
+    .purple-badge {
+      background: #2c2440;
+      border: 1px solid #57477a;
+      color: #e6defc;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #222228;
+      width: 100%;
+    }
+
+    .trigger-summary-text {
+      font-size: 13px;
+      line-height: 20px;
+      color: #c8c5d4;
+    }
+
+    /* Thumb-friendly Bottom Row on Ongoing Detail: Left 更新记录 + Bottom-Right Green 完成 */
+    .detail-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-update-record {
+      height: 52px;
+      border-radius: 17px;
+      background: #1a1823;
+      border: 1px solid #38324c;
+      color: #e8e4f2;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .btn-complete-green {
+      height: 52px;
+      border-radius: 17px;
+      background: #1f573f;
+      border: 1px solid #368563;
+      color: #e6fbf0;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    /* History & Stats */
+    .page-big-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #e8e5f1;
+      line-height: 36px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: #9794a3;
+      margin-top: 4px;
+    }
+
+    .section-overline {
+      font-size: 13px;
+      font-weight: 600;
+      color: #9d9aa8;
+      margin-top: 22px;
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      height: 72px;
+      border-radius: 20px;
+      background: #141418;
+      border: 1px solid #222228;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .doc-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #211d30;
+      border: 1px solid #352e4c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #9e8fd4;
+    }
+
+    .banner-copy {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .banner-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2dfec;
+    }
+
+    .banner-sub {
+      font-size: 12px;
+      color: #9491a1;
+    }
+
+    .period-toggle {
+      display: inline-flex;
+      background: #141418;
+      border: 1px solid #25242e;
+      border-radius: 11px;
+      padding: 2px;
+    }
+
+    .period-opt {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      color: #9491a1;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    .period-opt.active {
+      background: #2e2642;
+      color: #eae4fc;
+      font-weight: 600;
+    }
+
+    .calm-streak-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 11px;
+      border-bottom: 1px solid #222228;
+    }
+
+    .emerald-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #48b888;
+      display: inline-block;
+    }
+
+    .emerald-tag {
+      font-size: 12px;
+      color: #8ce0ba;
+      background: rgba(31, 87, 63, 0.45);
+      border: 1px solid #2e6f53;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 11px;
+    }
+
+    .kpi-num {
+      font-family: "Inter", -apple-system, sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: #eeeaf8;
+      line-height: 27px;
+    }
+
+    .dot-calendar {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .cal-day {
+      height: 22px;
+      border-radius: 7px;
+      background: #1c1b22;
+      border: 1px solid #26252e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
+      color: #6f6c7d;
+    }
+
+    .cal-day.lvl-2 { background: #302846; border-color: #5b4c82; color: #dfd7fa; font-weight: 600; }
+    .cal-day.lvl-3 { background: #463968; border-color: #7d68b5; color: #f3eeff; font-weight: 700; }
+    .cal-day.lvl-4 { background: #5e4b8b; border-color: #a48ce3; color: #ffffff; font-weight: 700; }
+
+    .corr-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #1d1c24;
+      overflow: hidden;
+    }
+
+    .corr-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #68569c, #9d88de);
+    }
+
+    .corr-fill.emerald {
+      background: linear-gradient(90deg, #286c4f, #49a87f);
+    }
+
+    /* Bottom Floating Pill Tab Bar */
+    .bottom-nav-area {
+      height: 63px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pill-tabbar {
+      width: 361px;
+      height: 61px;
+      border-radius: 30.5px;
+      background: #131317;
+      border: 1px solid #23232a;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .tab-item {
+      border-radius: 26px;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #8f8c9b;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab-item.active {
+      background: #332b47;
+      border: 1px solid #4e426b;
+      color: #f0ecfc;
+      font-weight: 600;
+    }
+
+    .home-indicator-area {
+      height: 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .home-bar {
+      width: 134px;
+      height: 5px;
+      border-radius: 3px;
+      background: #52525c;
+    }
+
+    .toast-tip {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #235c43;
+      border: 1px solid #3c8f6b;
+      color: #ebfff4;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast-tip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="workspace-toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-title">偏头痛记录 iOS · 拇指热区 + 半屏弹窗版 HTML</span>
+      <span class="toolbar-badge">共 7 屏（含开始半屏弹窗 &amp; 更新半屏弹窗 &amp; 统计页）</span>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnModeCanvas" onclick="switchViewMode('canvas')">画布全览（7 屏并排）</button>
+        <button class="mode-btn" id="btnModeInteractive" onclick="switchViewMode('interactive')">可交互单机体验</button>
+      </div>
+    </div>
+    <div>
+      <button class="tool-btn" onclick="copyAllHtml()">复制完整 HTML 文件代码</button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MODE 1: Side-by-Side Figma Section Overview (7 Screens)
+       ======================================================================= -->
+  <main class="canvas-stage" id="canvasStage">
+    <section class="figma-section">
+      <div class="section-label-bar">
+        <span class="section-pill">Section · 1.0.0（底部拇指区「立即记录」→ 半屏弹窗选等级/药物/诱因 + 右下角「开始」→ 原地变「正在发作」）</span>
+        <span class="muted-xs">点击屏幕右上角「复制此屏」可单独复制单张界面 HTML</span>
+      </div>
+
+      <div class="screens-row" id="allScreensContainer">
+
+        <!-- ==================== 01: 今日（常规态 · 立即记录置底） ==================== -->
+        <div class="screen-col" data-screen-key="home-idle">
+          <div class="screen-meta">
+            <span class="screen-frame-name">01 · 今日（立即记录置底 + 小补记）</span>
+            <button class="copy-single-btn" onclick="copySingleScreen(0)">复制此屏</button>
+          </div>
+          <div class="ios-screen">
+            <div class="status-bar">
+              <div class="dynamic-island"></div>
+              <div class="status-icons" style="margin-left:auto">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.2" height="3.5" rx="0.7"/><rect x="4.6" y="6" width="2.2" height="5.5" rx="0.7"/><rect x="8.2" y="3.5" width="2.2" height="8" rx="0.7"/><rect x="11.8" y="1" width="2.2" height="10.5" rx="0.7"/></svg>
+                <svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7.5a15 15 0 0 1 20 0"/><path d="M5.8 11.5a10 10 0 0 1 12.4 0"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="3" y="3" width="16" height="7" rx="1.8" fill="currentColor"/><path d="M23.5 4.5v4" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="screen-body space-between">
+              <!-- Upper Area -->
+              <div class="home-top-stack">
+                <div class="top-date-row">
+                  <span class="app-brand">
+                    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#bca6f6" stroke-width="2" stroke-linecap="round">
+                      <path d="M2 15C7 15 7 6 13 6S19 15 26 15"/>
+                      <path d="M2 21C9 21 9 12 14 12S20 21 26 21" opacity=".65"/>
+                    </svg>
+                    微澜
+                  </span>
+                  <div class="quick-controls">
+                    <div class="circle-icon-btn moon-active">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7a74a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </div>
+                    <div class="circle-icon-btn">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7c7c88" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 天气实况 -->
+                <div class="card weather-card">
+                  <div class="row-between">
+                    <span class="card-title">天气实况</span>
+                    <span style="font-size:12px;color:#d69850;">气压下降较快 · 注意避光休息</span>
+                  </div>
+                  <div class="weather-metrics">
+                    <div class="metric-col">
+                      <span class="metric-label">气压</span>
+                      <div><span class="metric-val">1006</span><span class="metric-unit">hPa</span></div>
+                      <span class="metric-delta">↓ 5.4 hPa（6小时）</span>
+                    </div>
+                    <div class="metric-col bordered">
+                      <span class="metric-label">湿度</span>
+                      <span class="metric-val">78%</span>
+                    </div>
+                    <div class="metric-col bordered">
+                      <span class="metric-label">气温</span>
+                      <span class="metric-val">14°C</span>
+                    </div>
+                  </div>
+                  <div class="trend-block">
+                    <span class="trend-caption">过去12小时气压趋势</span>
+                    <svg width="100%" height="44" viewBox="0 0 313 44" fill="none">
+                      <rect x="0.5" y="0.5" width="312" height="43" rx="4" stroke="#1e1e25"/>
+                      <line x1="0" y1="14" x2="313" y2="14" stroke="#1d1d24"/>
+                      <line x1="0" y1="29" x2="313" y2="29" stroke="#1d1d24"/>
+                      <line x1="156" y1="0" x2="156" y2="44" stroke="#1d1d24"/>
+                      <path d="M4 8 C 60 8, 105 12, 156 18 C 208 24, 258 30, 308 35" stroke="#d59a54" stroke-width="1.8" stroke-linecap="round"/>
+                      <circle cx="308" cy="35" r="3" fill="#e2a861"/>
+                    </svg>
+                    <div class="trend-axis">
+                      <span>12小时前</span>
+                      <span>6小时前</span>
+                      <span>现在</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 推荐上半区轻量状态双卡（距上次发作 + 本月用药安全余量） -->
+                <div class="quick-status-grid">
+                  <div class="mini-stat-card">
+                    <span class="muted-xs">距上次发作</span>
+                    <div class="mini-stat-val">
+                      <span class="emerald-dot"></span>
+                      <span>已平静 4 天</span>
+                    </div>
+                    <span class="muted-xs">上次 12月18日 · 2h</span>
+                  </div>
+                  <div class="mini-stat-card">
+                    <span class="muted-xs">本月已用止痛药</span>
+                    <div class="mini-stat-val">
+                      <span>3 天</span>
+                      <span style="font-size:12px;font-weight:500;color:#8ce0ba;">安全</span>
+                    </div>
+                    <span class="muted-xs">建议每月 &lt; 10 天</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Thumb Zone: 小号补记发作在上（靠右好点），大号立即记录置底 -->
+              <div class="bottom-thumb-capture">
+                <div class="top-minor-action-row">
+                  <button class="compact-past-pill" onclick="showToast('打开补记历史发作时间选择器')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a7a4b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                    <span>补记发作</span>
+                  </button>
+                </div>
+
+                <button class="primary-capture-btn" onclick="goInteractive('start-sheet')">
+                  <div class="capture-copy">
+                    <span class="capture-main-title">立即记录</span>
+                    <span class="capture-sub">记录疼痛等级、药物和诱因，开始发作计时</span>
+                  </div>
+                  <div class="icon-well">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dfd9f2" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="bottom-nav-area">
+              <nav class="pill-tabbar">
+                <button class="tab-item active">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span>今日</span>
+                </button>
+                <button class="tab-item" onclick="goInteractive('history')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                  <span>历史</span>
+                </button>
+                <button class="tab-item" onclick="goInteractive('stats')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  <span>统计</span>
+                </button>
+              </nav>
+            </div>
+            <div class="home-indicator-area"><div class="home-bar"></div></div>
+          </div>
+        </div>
+
+        <!-- ==================== 02: 立即记录 · 半屏弹窗（右下角「开始」） ==================== -->
+        <div class="screen-col" data-screen-key="start-sheet">
+          <div class="screen-meta">
+            <span class="screen-frame-name">02 · 立即记录（半屏弹窗 + 右下角开始）</span>
+            <button class="copy-single-btn" onclick="copySingleScreen(1)">复制此屏</button>
+          </div>
+          <div class="ios-screen">
+            <!-- Dimmed Background Home Preview -->
+            <div class="status-bar">
+              <div class="dynamic-island"></div>
+              <div class="status-icons" style="margin-left:auto">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.2" height="3.5" rx="0.7"/><rect x="4.6" y="6" width="2.2" height="5.5" rx="0.7"/><rect x="8.2" y="3.5" width="2.2" height="8" rx="0.7"/><rect x="11.8" y="1" width="2.2" height="10.5" rx="0.7"/></svg>
+                <svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7.5a15 15 0 0 1 20 0"/><path d="M5.8 11.5a10 10 0 0 1 12.4 0"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="3" y="3" width="16" height="7" rx="1.8" fill="currentColor"/></svg>
+              </div>
+            </div>
+            <div class="screen-body" style="opacity:0.35;pointer-events:none;">
+              <div class="top-date-row">
+                <span class="app-brand">
+                    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#bca6f6" stroke-width="2" stroke-linecap="round">
+                      <path d="M2 15C7 15 7 6 13 6S19 15 26 15"/>
+                      <path d="M2 21C9 21 9 12 14 12S20 21 26 21" opacity=".65"/>
+                    </svg>
+                    微澜
+                  </span>
+              </div>
+              <div class="card weather-card" style="margin-top:14px;">
+                <span class="card-title">天气实况</span>
+                <div class="weather-metrics">
+                  <div class="metric-col"><span class="metric-label">气压</span><span class="metric-val">1006</span></div>
+                  <div class="metric-col bordered"><span class="metric-label">湿度</span><span class="metric-val">78%</span></div>
+                  <div class="metric-col bordered"><span class="metric-label">气温</span><span class="metric-val">14°C</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Half-Screen Bottom Sheet Overlay -->
+            <div class="sheet-backdrop">
+              <div class="bottom-sheet">
+                <div class="sheet-grabber"></div>
+                <div class="sheet-header">
+                  <span class="sheet-title">记录本次发作</span>
+                  <span class="muted-xs">今天 09:41 · 自动附带气压快照</span>
+                </div>
+
+                <!-- 1. 疼痛等级 -->
+                <div class="sheet-block">
+                  <div class="row-between">
+                    <span class="field-label">疼痛等级</span>
+                    <span style="font-size:12px;font-weight:600;color:#c6b8f1;" class="js-pain-text">中等 · 3 级</span>
+                  </div>
+                  <div class="pain-scale-grid js-pain-grid">
+                    <button type="button" class="pain-cell" onclick="selectPain(1)">1</button>
+                    <button type="button" class="pain-cell" onclick="selectPain(2)">2</button>
+                    <button type="button" class="pain-cell selected" onclick="selectPain(3)">3</button>
+                    <button type="button" class="pain-cell" onclick="selectPain(4)">4</button>
+                    <button type="button" class="pain-cell" onclick="selectPain(5)">5</button>
+                  </div>
+                </div>
+
+                <div class="sheet-block" data-tags="meds">
+                  <div class="row-between">
+                    <span class="field-label">药物</span>
+                  </div>
+                  <form class="tag-entry" onsubmit="event.preventDefault(); addTag(this)">
+                    <input class="tag-input" aria-label="药物" placeholder="如：布洛芬 400mg" autocomplete="off" enterkeyhint="done">
+                    <button type="submit">添加</button>
+                  </form>
+                  <div class="tag-list" aria-live="polite"></div>
+                </div>
+
+                <div class="sheet-block" data-tags="triggers">
+                  <div class="row-between">
+                    <span class="field-label">诱因</span>
+                  </div>
+                  <form class="tag-entry" onsubmit="event.preventDefault(); addTag(this)">
+                    <input class="tag-input" aria-label="诱因" placeholder="如：睡眠不足" autocomplete="off" enterkeyhint="done">
+                    <button type="submit">添加</button>
+                  </form>
+                  <div class="tag-list" aria-live="polite"></div>
+                </div>
+
+                <div class="sheet-bottom-actions">
+                  <button type="button" class="btn-sheet-cancel" onclick="resetTags(this.closest('.bottom-sheet'), false); goInteractive('home-idle')">取消</button>
+                  <button type="button" class="btn-sheet-start-right" onclick="confirmStartAttack(this)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>开始记录</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 03: 今日 · 正在发作（底部原地变化） ==================== -->
+        <div class="screen-col" data-screen-key="home-ongoing">
+          <div class="screen-meta">
+            <span class="screen-frame-name">03 · 今日 · 正在发作（底部原地变化）</span>
+            <button class="copy-single-btn" onclick="copySingleScreen(2)">复制此屏</button>
+          </div>
+          <div class="ios-screen">
+            <div class="status-bar">
+              <div class="dynamic-island"></div>
+              <div class="status-icons" style="margin-left:auto">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.2" height="3.5" rx="0.7"/><rect x="4.6" y="6" width="2.2" height="5.5" rx="0.7"/><rect x="8.2" y="3.5" width="2.2" height="8" rx="0.7"/><rect x="11.8" y="1" width="2.2" height="10.5" rx="0.7"/></svg>
+                <svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7.5a15 15 0 0 1 20 0"/><path d="M5.8 11.5a10 10 0 0 1 12.4 0"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="3" y="3" width="16" height="7" rx="1.8" fill="currentColor"/><path d="M23.5 4.5v4" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="screen-body space-between">
+              <div class="home-top-stack">
+                <div class="top-date-row">
+                  <span class="app-brand">
+                    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#bca6f6" stroke-width="2" stroke-linecap="round">
+                      <path d="M2 15C7 15 7 6 13 6S19 15 26 15"/>
+                      <path d="M2 21C9 21 9 12 14 12S20 21 26 21" opacity=".65"/>
+                    </svg>
+                    微澜
+                  </span>
+                  <div class="quick-controls">
+                    <div class="circle-icon-btn moon-active">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7a74a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </div>
+                    <div class="circle-icon-btn">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7c7c88" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card weather-card">
+                  <div class="row-between">
+                    <span class="card-title">天气实况</span>
+                    <span style="font-size:12px;color:#d69850;">气压下降较快 · 注意避光休息</span>
+                  </div>
+                  <div class="weather-metrics">
+                    <div class="metric-col">
+                      <span class="metric-label">气压</span>
+                      <div><span class="metric-val">1006</span><span class="metric-unit">hPa</span></div>
+                      <span class="metric-delta">↓ 5.4 hPa（6小时）</span>
+                    </div>
+                    <div class="metric-col bordered">
+                      <span class="metric-label">湿度</span>
+                      <span class="metric-val">78%</span>
+                    </div>
+                    <div class="metric-col bordered">
+                      <span class="metric-label">气温</span>
+                      <span class="metric-val">14°C</span>
+                    </div>
+                  </div>
+                  <div class="trend-block">
+                    <span class="trend-caption">过去12小时气压趋势</span>
+                    <svg width="100%" height="44" viewBox="0 0 313 44" fill="none">
+                      <rect x="0.5" y="0.5" width="312" height="43" rx="4" stroke="#1e1e25"/>
+                      <line x1="0" y1="14" x2="313" y2="14" stroke="#1d1d24"/>
+                      <line x1="0" y1="29" x2="313" y2="29" stroke="#1d1d24"/>
+                      <line x1="156" y1="0" x2="156" y2="44" stroke="#1d1d24"/>
+                      <path d="M4 8 C 60 8, 105 12, 156 18 C 208 24, 258 30, 308 35" stroke="#d59a54" stroke-width="1.8" stroke-linecap="round"/>
+                      <circle cx="308" cy="35" r="3" fill="#e2a861"/>
+                    </svg>
+                    <div class="trend-axis">
+                      <span>12小时前</span>
+                      <span>6小时前</span>
+                      <span>现在</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="quick-status-grid">
+                  <div class="mini-stat-card">
+                    <span class="muted-xs">本次发作状态</span>
+                    <div class="mini-stat-val">
+                      <span class="pulse-dot"></span>
+                      <span class="js-summary-pain-short">3 级 · 中等</span>
+                    </div>
+                    <span class="muted-xs">今天 09:41 开始</span>
+                  </div>
+                  <div class="mini-stat-card">
+                    <span class="muted-xs">本月已用止痛药</span>
+                    <div class="mini-stat-val">
+                      <span>4 天</span>
+                      <span style="font-size:12px;font-weight:500;color:#8ce0ba;">安全</span>
+                    </div>
+                    <span class="muted-xs">建议每月 &lt; 10 天</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Thumb Zone: 立即记录原地变为「正在发作」 -->
+              <div class="bottom-thumb-capture">
+                <div class="top-minor-action-row">
+                  <button class="compact-past-pill">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a7a4b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                    <span>补记发作</span>
+                  </button>
+                </div>
+
+                <button class="primary-capture-btn ongoing-state" onclick="goInteractive('ongoing-detail')">
+                  <div class="icon-well">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dfd6ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  </div>
+                  <div class="capture-copy">
+                    <div class="ongoing-title-row">
+                      <span class="pulse-dot"></span>
+                      <span class="ongoing-title-text">正在发作</span>
+                      <span class="mini-timer-pill js-timer">00:18:42</span>
+                    </div>
+                    <span class="capture-sub">点击进入更新记录或完成本次发作</span>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8bcf0" stroke-width="2.1" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="bottom-nav-area">
+              <nav class="pill-tabbar">
+                <button class="tab-item active">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span>今日</span>
+                </button>
+                <button class="tab-item" onclick="goInteractive('history')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                  <span>历史</span>
+                </button>
+                <button class="tab-item" onclick="goInteractive('stats')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  <span>统计</span>
+                </button>
+              </nav>
+            </div>
+            <div class="home-indicator-area"><div class="home-bar"></div></div>
+          </div>
+        </div>
+
+        <!-- ==================== 04: 正在发作 · 记录详情（右下角绿色「完成」） ==================== -->
+        <div class="screen-col" data-screen-key="ongoing-detail">
+          <div class="screen-meta">
+            <span class="screen-frame-name">04 · 正在发作 · 记录详情</span>
+            <button class="copy-single-btn" onclick="copySingleScreen(3)">复制此屏</button>
+          </div>
+          <div class="ios-screen">
+            <div class="status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island"></div>
+              <div class="status-icons">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.2" height="3.5" rx="0.7"/><rect x="4.6" y="6" width="2.2" height="5.5" rx="0.7"/><rect x="8.2" y="3.5" width="2.2" height="8" rx="0.7"/><rect x="11.8" y="1" width="2.2" height="10.5" rx="0.7"/></svg>
+                <svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7.5a15 15 0 0 1 20 0"/><path d="M5.8 11.5a10 10 0 0 1 12.4 0"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="3" y="3" width="16" height="7" rx="1.8" fill="currentColor"/><path d="M23.5 4.5v4" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="screen-body space-between">
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <div class="top-date-row">
+                  <button class="back-link" onclick="goInteractive('home-ongoing')">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>今日</span>
+                  </button>
+                  <div class="quick-controls">
+                    <div class="circle-icon-btn moon-active">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7a74a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timer-hero-card">
+                  <div class="timer-status-line">
+                    <span class="pulse-dot" style="width:7px;height:7px;"></span>
+                    <span>记录进行中</span>
+                  </div>
+                  <div class="timer-big-digits js-timer">00:18:42</div>
+                  <div style="font-size:13px;color:#a5a2b2;">今天 09:41 开始 · 气压 1006 hPa</div>
+                </div>
+
+                <div class="card summary-card">
+                  <div class="row-between">
+                    <span class="field-title">当前记录</span>
+                    <span class="muted-xs js-updated-at">09:41 记录</span>
+                  </div>
+                  <div class="row-between">
+                    <span class="summary-item-label">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a5a2b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                      疼痛等级
+                    </span>
+                    <span class="purple-badge js-summary-pain">3 级 · 中等</span>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row-between">
+                    <span class="summary-item-label">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a5a2b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                      用药
+                    </span>
+                    <span style="font-size:13px;font-weight:500;color:#e5e2ed;" class="js-summary-med">布洛芬 400mg</span>
+                  </div>
+                  <div class="divider"></div>
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    <span class="summary-item-label">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a5a2b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+                      诱因
+                    </span>
+                    <p class="trigger-summary-text js-summary-triggers">睡眠不足</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+                <!-- 左：更新记录 / 右下拇指区：绿色「完成」 -->
+                <div class="detail-bottom-row">
+                  <button class="btn-update-record" onclick="goInteractive('update-sheet')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c6b8f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    <span>更新记录</span>
+                  </button>
+                  <button class="btn-complete-green" onclick="completeOngoingAttack()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e6fbf0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span>完成</span>
+                  </button>
+                </div>
+                <span class="muted-xs">发作中途可随时更新疼痛等级、药物和诱因</span>
+              </div>
+            </div>
+
+            <div class="bottom-nav-area">
+              <nav class="pill-tabbar">
+                <button class="tab-item active" onclick="goInteractive('home-ongoing')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span>今日</span>
+                </button>
+                <button class="tab-item" onclick="goInteractive('history')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                  <span>历史</span>
+                </button>
+                <button class="tab-item" onclick="goInteractive('stats')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  <span>统计</span>
+                </button>
+              </nav>
+            </div>
+            <div class="home-indicator-area"><div class="home-bar"></div></div>
+          </div>
+        </div>
+
+        <!-- ==================== 05: 更新记录 · 半屏弹窗 ==================== -->
+        <div class="screen-col" data-screen-key="update-sheet">
+          <div class="screen-meta">
+            <span class="screen-frame-name">05 · 更新记录（半屏弹窗 + 右下角保存）</span>
+            <button class="copy-single-btn" onclick="copySingleScreen(4)">复制此屏</button>
+          </div>
+          <div class="ios-screen">
+            <div class="status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island"></div>
+              <div class="status-icons">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.2" height="3.5" rx="0.7"/><rect x="4.6" y="6" width="2.2" height="5.5" rx="0.7"/><rect x="8.2" y="3.5" width="2.2" height="8" rx="0.7"/><rect x="11.8" y="1" width="2.2" height="10.5" rx="0.7"/></svg>
+                <svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7.5a15 15 0 0 1 20 0"/><path d="M5.8 11.5a10 10 0 0 1 12.4 0"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="3" y="3" width="16" height="7" rx="1.8" fill="currentColor"/></svg>
+              </div>
+            </div>
+
+            <div class="screen-body" style="opacity:0.35;pointer-events:none;">
+              <div class="timer-hero-card" style="margin-top:12px;">
+                <div class="timer-status-line"><span class="pulse-dot"></span><span>记录进行中</span></div>
+                <div class="timer-big-digits js-timer">00:18:42</div>
+              </div>
+            </div>
+
+            <div class="sheet-backdrop">
+              <div class="bottom-sheet">
+                <div class="sheet-grabber"></div>
+                <div class="sheet-header">
+                  <span class="sheet-title">更新记录</span>
+                  <span class="mini-timer-pill js-timer">00:18:42</span>
+                </div>
+
+                <div class="sheet-block">
+                  <div class="row-between">
+                    <span class="field-label">更新疼痛等级</span>
+                    <span style="font-size:12px;font-weight:600;color:#c6b8f1;" class="js-pain-text">中等 · 3 级</span>
+                  </div>
+                  <div class="pain-scale-grid js-pain-grid">
+                    <button type="button" class="pain-cell" onclick="selectPain(1)">1</button>
+                    <button type="button" class="pain-cell" onclick="selectPain(2)">2</button>
+                    <button type="button" class="pain-cell selected" onclick="selectPain(3)">3</button>
+                    <button type="button" class="pain-cell" onclick="selectPain(4)">4</button>
+                    <button type="button" class="pain-cell" onclick="selectPain(5)">5</button>
+                  </div>
+                </div>
+
+                <div class="sheet-block" data-tags="meds">
+                  <div class="row-between">
+                    <span class="field-label">药物</span>
+                  </div>
+                  <form class="tag-entry" onsubmit="event.preventDefault(); addTag(this)">
+                    <input class="tag-input" aria-label="药物" placeholder="如：布洛芬 400mg" autocomplete="off" enterkeyhint="done">
+                    <button type="submit">添加</button>
+                  </form>
+                  <div class="tag-list" aria-live="polite"></div>
+                </div>
+
+                <div class="sheet-block" data-tags="triggers">
+                  <div class="row-between">
+                    <span class="field-label">诱因</span>
+                  </div>
+                  <form class="tag-entry" onsubmit="event.preventDefault(); addTag(this)">
+                    <input class="tag-input" aria-label="诱因" placeholder="如：睡眠不足" autocomplete="off" enterkeyhint="done">
+                    <button type="submit">添加</button>
+                  </form>
+                  <div class="tag-list" aria-live="polite"></div>
+                </div>
+
+                <div class="sheet-bottom-actions">
+                  <button type="button" class="btn-sheet-cancel" onclick="resetTags(this.closest('.bottom-sheet'), true); goInteractive('ongoing-detail')">取消</button>
+                  <button type="button" class="btn-sheet-start-right" onclick="saveRecordUpdate(this)">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span>保存更新</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 06: 历史记录 ==================== -->
+        <div class="screen-col" data-screen-key="history">
+          <div class="screen-meta">
+            <span class="screen-frame-name">06 · 历史记录</span>
+            <button class="copy-single-btn" onclick="copySingleScreen(5)">复制此屏</button>
+          </div>
+          <div class="ios-screen">
+            <div class="status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island"></div>
+              <div class="status-icons">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.2" height="3.5" rx="0.7"/><rect x="4.6" y="6" width="2.2" height="5.5" rx="0.7"/><rect x="8.2" y="3.5" width="2.2" height="8" rx="0.7"/><rect x="11.8" y="1" width="2.2" height="10.5" rx="0.7"/></svg>
+                <svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7.5a15 15 0 0 1 20 0"/><path d="M5.8 11.5a10 10 0 0 1 12.4 0"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="3" y="3" width="16" height="7" rx="1.8" fill="currentColor"/><path d="M23.5 4.5v4" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="screen-body">
+              <div style="margin-top:4px;">
+                <h1 class="page-big-title">历史记录</h1>
+                <p class="page-subtitle">查看以往的发作时长、疼痛变化与用药。</p>
+              </div>
+
+              <div class="section-overline">最近发作</div>
+
+              <div class="history-list">
+                <div class="history-item">
+                  <div class="doc-icon-box">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+                  </div>
+                  <div class="banner-copy">
+                    <span class="banner-title">12月18日 08:10</span>
+                    <span class="banner-sub">3 级 · 布洛芬 400mg · 持续 2 小时</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#787585" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+
+                <div class="history-item">
+                  <div class="doc-icon-box">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+                  </div>
+                  <div class="banner-copy">
+                    <span class="banner-title">12月14日 19:35</span>
+                    <span class="banner-sub">2 级 · 未用药 · 持续 45 分钟</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#787585" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+
+                <div class="history-item">
+                  <div class="doc-icon-box">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
+                  </div>
+                  <div class="banner-copy">
+                    <span class="banner-title">12月06日 10:15</span>
+                    <span class="banner-sub">4 级 · 利扎曲普坦 · 持续 2.5 小时</span>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#787585" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-nav-area">
+              <nav class="pill-tabbar">
+                <button class="tab-item" onclick="goInteractiveHome()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span>今日</span>
+                </button>
+                <button class="tab-item active">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                  <span>历史</span>
+                </button>
+                <button class="tab-item" onclick="goInteractive('stats')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  <span>统计</span>
+                </button>
+              </nav>
+            </div>
+            <div class="home-indicator-area"><div class="home-bar"></div></div>
+          </div>
+        </div>
+
+        <!-- ==================== 07: 统计 ==================== -->
+        <div class="screen-col" data-screen-key="stats">
+          <div class="screen-meta">
+            <span class="screen-frame-name">07 · 统计</span>
+            <button class="copy-single-btn" onclick="copySingleScreen(6)">复制此屏</button>
+          </div>
+          <div class="ios-screen">
+            <div class="status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island"></div>
+              <div class="status-icons">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="8" width="2.2" height="3.5" rx="0.7"/><rect x="4.6" y="6" width="2.2" height="5.5" rx="0.7"/><rect x="8.2" y="3.5" width="2.2" height="8" rx="0.7"/><rect x="11.8" y="1" width="2.2" height="10.5" rx="0.7"/></svg>
+                <svg width="15" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7.5a15 15 0 0 1 20 0"/><path d="M5.8 11.5a10 10 0 0 1 12.4 0"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="3" y="3" width="16" height="7" rx="1.8" fill="currentColor"/><path d="M23.5 4.5v4" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="screen-body scrollable" style="gap:12px;">
+              <div class="row-between" style="margin-top:2px;">
+                <h1 class="page-big-title">统计</h1>
+                <div class="period-toggle">
+                  <button class="period-opt active" onclick="switchStatsRange(this, '30d')">近 30 天</button>
+                  <button class="period-opt" onclick="switchStatsRange(this, '90d')">近 3 个月</button>
+                </div>
+              </div>
+
+              <div class="card" style="padding:14px 16px;">
+                <div class="calm-streak-bar">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;">
+                    <span class="emerald-dot"></span>
+                    <span>已连续 4 天未发作</span>
+                  </div>
+                  <span class="emerald-tag">状态平稳</span>
+                </div>
+                <div class="stats-kpi-grid">
+                  <div>
+                    <span class="muted-xs">发作次数</span>
+                    <div><span class="kpi-num js-stat-count">3</span> <span class="muted-xs">次</span></div>
+                    <span style="font-size:12px;color:#8ce0ba;" class="js-stat-delta">较上月 -1 次</span>
+                  </div>
+                  <div style="border-left:1px solid #222228;padding-left:10px;">
+                    <span class="muted-xs">平均时长</span>
+                    <div><span class="kpi-num js-stat-dur">1.8</span> <span class="muted-xs">小时</span></div>
+                    <span class="muted-xs">最长 2.5 小时</span>
+                  </div>
+                  <div style="border-left:1px solid #222228;padding-left:10px;">
+                    <span class="muted-xs">平均疼痛</span>
+                    <div><span class="kpi-num js-stat-pain">3.0</span> <span class="muted-xs">级</span></div>
+                    <span class="muted-xs">多为中等</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding:14px 16px;">
+                <div class="row-between">
+                  <span class="field-title" style="font-size:15px;">发作日分布</span>
+                  <span class="muted-xs">深浅代表疼痛 1–5 级</span>
+                </div>
+                <div class="dot-calendar">
+                  <div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div>
+                  <div class="cal-day lvl-4">6</div><div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div>
+                  <div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div><div class="cal-day lvl-2">14</div><div class="cal-day">15</div>
+                  <div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day lvl-3">18</div><div class="cal-day">19</div><div class="cal-day">20</div>
+                  <div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div>
+                  <div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div><div class="cal-day">29</div><div class="cal-day">30</div>
+                </div>
+                <div class="muted-xs" style="margin-top:9px;color:#b8b4c7;">
+                  规律提示：近期多发于 <strong style="color:#e5e2ed;">上午 08:00–11:00</strong>
+                </div>
+              </div>
+
+              <div class="card" style="padding:14px 16px;">
+                <div class="row-between">
+                  <span class="field-title" style="font-size:15px;">天气与气压关联</span>
+                  <span style="font-size:12px;color:#d69850;font-weight:500;">高相关</span>
+                </div>
+                <p style="font-size:12px;color:#bdb9ca;margin-top:4px;line-height:18px;">
+                  近 8 次发作中，有 <strong style="color:#f0ecfc;">6 次</strong> 伴随 6 小时气压下降 ≥ 4 hPa
+                </p>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:9px;">
+                  <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div class="row-between">
+                      <span class="muted-xs">气压骤降（6h ≥ 4 hPa）</span>
+                      <span style="font-size:12px;font-weight:600;color:#dfd7fa;">75%</span>
+                    </div>
+                    <div class="corr-track"><div class="corr-fill" style="width:75%;"></div></div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div class="row-between">
+                      <span class="muted-xs">高湿度环境（&gt; 75%）</span>
+                      <span style="font-size:12px;font-weight:600;color:#c4bce0;">50%</span>
+                    </div>
+                    <div class="corr-track"><div class="corr-fill" style="width:50%;opacity:0.75;"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding:14px 16px;">
+                <div class="row-between">
+                  <span class="field-title" style="font-size:15px;">用药统计</span>
+                  <span style="font-size:12px;color:#8ce0ba;">本月 3 / 10 天安全线</span>
+                </div>
+                <div class="corr-track" style="margin-top:8px;">
+                  <div class="corr-fill emerald" style="width:30%;"></div>
+                </div>
+                <div class="row-between" style="margin-top:8px;">
+                  <span class="muted-xs">常用：布洛芬 400mg（3 次）</span>
+                  <span style="font-size:12px;color:#c6b8f1;">服药后平均 -1.5 级</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-nav-area">
+              <nav class="pill-tabbar">
+                <button class="tab-item" onclick="goInteractiveHome()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <span>今日</span>
+                </button>
+                <button class="tab-item" onclick="goInteractive('history')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                  <span>历史</span>
+                </button>
+                <button class="tab-item active">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                  <span>统计</span>
+                </button>
+              </nav>
+            </div>
+            <div class="home-indicator-area"><div class="home-bar"></div></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       MODE 2: Single-Phone Live Interactive Prototype Stage
+       ======================================================================= -->
+  <section class="interactive-stage" id="interactiveStage">
+    <div class="flow-step-pills" id="interactiveNavPills">
+      <button class="jump-pill active" data-target="home-idle" onclick="renderInteractiveScreen('home-idle')">01 · 今日（常规）</button>
+      <button class="jump-pill" data-target="start-sheet" onclick="renderInteractiveScreen('start-sheet')">02 · 立即记录弹窗</button>
+      <button class="jump-pill" data-target="home-ongoing" onclick="renderInteractiveScreen('home-ongoing')">03 · 今日（正在发作）</button>
+      <button class="jump-pill" data-target="ongoing-detail" onclick="renderInteractiveScreen('ongoing-detail')">04 · 记录详情</button>
+      <button class="jump-pill" data-target="update-sheet" onclick="renderInteractiveScreen('update-sheet')">05 · 更新记录弹窗</button>
+      <button class="jump-pill" data-target="history" onclick="renderInteractiveScreen('history')">06 · 历史记录</button>
+      <button class="jump-pill" data-target="stats" onclick="renderInteractiveScreen('stats')">07 · 统计</button>
+    </div>
+    <div id="interactivePhoneMount"></div>
+  </section>
+
+  <div class="toast-tip" id="toastTip">已复制到剪贴板</div>
+
+  <script>
+    const PAIN_LABELS = { 1: "轻微", 2: "较轻", 3: "中等", 4: "较重", 5: "很剧烈" };
+
+    const state = {
+      mode: "canvas",
+      activeScreen: "home-idle",
+      ongoing: false,
+      seconds: 18 * 60 + 42,
+      painLevel: 3,
+      meds: new Set(["布洛芬 400mg"]),
+      triggers: new Set(["睡眠不足"])
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toastTip");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    setInterval(() => {
+      state.seconds += 1;
+      const formatted = formatTime(state.seconds);
+      document.querySelectorAll(".js-timer").forEach(el => { el.textContent = formatted; });
+    }, 1000);
+
+    function switchViewMode(mode) {
+      state.mode = mode;
+      document.getElementById("btnModeCanvas").classList.toggle("active", mode === "canvas");
+      document.getElementById("btnModeInteractive").classList.toggle("active", mode === "interactive");
+      document.getElementById("canvasStage").classList.toggle("hidden", mode !== "canvas");
+      document.getElementById("interactiveStage").classList.toggle("visible", mode === "interactive");
+      if (mode === "interactive") {
+        renderInteractiveScreen(state.activeScreen);
+      }
+    }
+
+    function goInteractiveHome() {
+      goInteractive(state.ongoing ? "home-ongoing" : "home-idle");
+    }
+
+    function goInteractive(screenKey) {
+      state.activeScreen = screenKey;
+      if (state.mode !== "interactive") {
+        switchViewMode("interactive");
+      } else {
+        renderInteractiveScreen(screenKey);
+      }
+    }
+
+    function renderInteractiveScreen(screenKey) {
+      state.activeScreen = screenKey;
+      document.querySelectorAll("#interactiveNavPills .jump-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.target === screenKey);
+      });
+      const sourceScreen = document.querySelector(`#allScreensContainer .screen-col[data-screen-key="${screenKey}"] .ios-screen`);
+      const mount = document.getElementById("interactivePhoneMount");
+      mount.innerHTML = "";
+      if (sourceScreen) {
+        mount.appendChild(sourceScreen.cloneNode(true));
+        resetTags(mount, screenKey === "update-sheet");
+      }
+    }
+
+    function selectPain(level) {
+      state.painLevel = level;
+      document.querySelectorAll(".js-pain-text").forEach(el => {
+        el.textContent = `${PAIN_LABELS[level]} · ${level} 级`;
+      });
+      document.querySelectorAll(".js-pain-grid").forEach(grid => {
+        [...grid.children].forEach((btn, idx) => {
+          btn.classList.toggle("selected", idx + 1 === level);
+        });
+      });
+    }
+
+    function appendTag(list, value) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "tag-chip selected";
+      chip.textContent = value;
+      chip.setAttribute("aria-label", "移除 " + value);
+      chip.onclick = () => chip.remove();
+      list.appendChild(chip);
+    }
+
+    function addTag(form) {
+      const input = form.querySelector("input");
+      const value = input.value.trim();
+      const list = form.nextElementSibling;
+      if (value && !Array.from(list.children).some(chip => chip.textContent === value)) {
+        appendTag(list, value);
+        list.scrollTop = list.scrollHeight;
+      }
+      input.value = "";
+      input.focus();
+    }
+
+    function resetTags(screen, editing) {
+      screen.querySelectorAll("[data-tags]").forEach(field => {
+        field.querySelector("input").value = "";
+        const list = field.querySelector(".tag-list");
+        list.replaceChildren();
+        if (editing) state[field.dataset.tags].forEach(value => appendTag(list, value));
+      });
+    }
+
+    function saveTags(button) {
+      button.closest(".bottom-sheet").querySelectorAll("[data-tags]").forEach(field => {
+        const values = new Set(Array.from(field.querySelectorAll(".tag-chip"), chip => chip.textContent));
+        const pending = field.querySelector("input").value.trim();
+        if (pending) values.add(pending);
+        state[field.dataset.tags] = values;
+      });
+      resetTags(document.querySelector('[data-screen-key="update-sheet"]'), true);
+      resetTags(document.querySelector('[data-screen-key="start-sheet"]'), false);
+    }
+
+    resetTags(document.querySelector('[data-screen-key="update-sheet"]'), true);
+
+    function syncSummaryToDom(timeLabel) {
+      const painStr = `${state.painLevel} 级 · ${PAIN_LABELS[state.painLevel]}`;
+      document.querySelectorAll(".js-summary-pain, .js-summary-pain-short").forEach(el => {
+        el.textContent = painStr;
+      });
+      const medArr = [...state.meds];
+      const medStr = medArr.length > 0 ? medArr.join("、") : "未记录";
+      document.querySelectorAll(".js-summary-med").forEach(el => { el.textContent = medStr; });
+      document.querySelectorAll(".js-summary-triggers").forEach(el => { el.textContent = [...state.triggers].join("、") || "未记录"; });
+      document.querySelectorAll(".js-updated-at").forEach(el => { el.textContent = timeLabel; });
+    }
+
+    function confirmStartAttack(button) {
+      saveTags(button);
+      state.ongoing = true;
+      state.seconds = 0;
+      syncSummaryToDom("刚刚开始");
+      showToast("已开始记录发作（首页按钮已原地变为正在发作）");
+      goInteractive("home-ongoing");
+    }
+
+    function saveRecordUpdate(button) {
+      saveTags(button);
+      syncSummaryToDom("刚刚更新");
+      showToast("记录已更新");
+      goInteractive("ongoing-detail");
+    }
+
+    function completeOngoingAttack() {
+      state.ongoing = false;
+      showToast("本次发作已完成并归档");
+      goInteractive("home-idle");
+    }
+
+    function switchStatsRange(btn, range) {
+      [...btn.parentElement.children].forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      const is30 = range === "30d";
+      document.querySelectorAll(".js-stat-count").forEach(e => e.textContent = is30 ? "3" : "9");
+      document.querySelectorAll(".js-stat-delta").forEach(e => e.textContent = is30 ? "较上月 -1 次" : "月均 3.0 次");
+      document.querySelectorAll(".js-stat-dur").forEach(e => e.textContent = is30 ? "1.8" : "2.1");
+      document.querySelectorAll(".js-stat-pain").forEach(e => e.textContent = is30 ? "3.0" : "3.2");
+    }
+
+    async function copyText(str, msg) {
+      try {
+        await navigator.clipboard.writeText(str);
+        showToast(msg);
+      } catch (err) {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(msg);
+      }
+    }
+
+    function copyAllHtml() {
+      copyText("<!DOCTYPE html>\n" + document.documentElement.outerHTML, "已复制全部 7 屏完整 HTML");
+    }
+
+    function copySingleScreen(index) {
+      const cols = document.querySelectorAll("#allScreensContainer .screen-col");
+      const screenEl = cols[index]?.querySelector(".ios-screen");
+      if (!screenEl) return;
+      const styles = document.querySelector("style").innerHTML;
+      const title = cols[index].querySelector(".screen-frame-name")?.textContent || "Screen";
+      const singleHtml = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${title}</title>
+<style>
+${styles}
+body { display:flex; justify-content:center; align-items:center; padding:24px; background:#141418; }
+</style>
+</head>
+<body>
+${screenEl.outerHTML}
+</body>
+</html>`;
+      copyText(singleHtml, `已复制「${title}」独立 HTML`);
+    }
+  </script>
+</body>
+</html>
