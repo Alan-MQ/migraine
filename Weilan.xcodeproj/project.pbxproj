@@ -1,0 +1,406 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A11000000000000000000001 /* WeilanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000001 /* WeilanApp.swift */; };
+		A11000000000000000000002 /* Attack.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000002 /* Attack.swift */; };
+		A11000000000000000000003 /* DateFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000003 /* DateFormatting.swift */; };
+		A11000000000000000000004 /* Statistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000004 /* Statistics.swift */; };
+		A11000000000000000000005 /* WeilanStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000005 /* WeilanStyle.swift */; };
+		A11000000000000000000006 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000006 /* RootTabView.swift */; };
+		A11000000000000000000007 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000007 /* TodayView.swift */; };
+		A11000000000000000000008 /* StartAttackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000008 /* StartAttackSheet.swift */; };
+		A11000000000000000000009 /* UpdateAttackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000009 /* UpdateAttackSheet.swift */; };
+		A11000000000000000000010 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000010 /* HistoryView.swift */; };
+		A11000000000000000000011 /* AttackDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000011 /* AttackDetailView.swift */; };
+		A11000000000000000000012 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000012 /* StatsView.swift */; };
+		A11000000000000000000014 /* AttackValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000013 /* AttackValidation.swift */; };
+		A11000000000000000000015 /* BackfillAttackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000014 /* BackfillAttackSheet.swift */; };
+		A11000000000000000000016 /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000015 /* ExportService.swift */; };
+		A11000000000000000000017 /* EditAttackTimeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000016 /* EditAttackTimeSheet.swift */; };
+		A31000000000000000000001 /* StatisticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32000000000000000000001 /* StatisticsTests.swift */; };
+		A11000000000000000000013 /* Weilan.app in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A13000000000000000000001 /* Weilan.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A33000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A20000000000000000000001;
+			remoteInfo = Weilan;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A34000000000000000000001 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A11000000000000000000013 /* Weilan.app in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A12000000000000000000001 /* WeilanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeilanApp.swift; sourceTree = "<group>"; };
+		A12000000000000000000002 /* Attack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Attack.swift; sourceTree = "<group>"; };
+		A12000000000000000000003 /* DateFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFormatting.swift; sourceTree = "<group>"; };
+		A12000000000000000000004 /* Statistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Statistics.swift; sourceTree = "<group>"; };
+		A12000000000000000000005 /* WeilanStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeilanStyle.swift; sourceTree = "<group>"; };
+		A12000000000000000000006 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		A12000000000000000000007 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		A12000000000000000000008 /* StartAttackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartAttackSheet.swift; sourceTree = "<group>"; };
+		A12000000000000000000009 /* UpdateAttackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateAttackSheet.swift; sourceTree = "<group>"; };
+		A12000000000000000000010 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		A12000000000000000000011 /* AttackDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackDetailView.swift; sourceTree = "<group>"; };
+		A12000000000000000000012 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		A12000000000000000000013 /* AttackValidation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttackValidation.swift; sourceTree = "<group>"; };
+		A12000000000000000000014 /* BackfillAttackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackfillAttackSheet.swift; sourceTree = "<group>"; };
+		A12000000000000000000015 /* ExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportService.swift; sourceTree = "<group>"; };
+		A12000000000000000000016 /* EditAttackTimeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditAttackTimeSheet.swift; sourceTree = "<group>"; };
+		A12000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A13000000000000000000001 /* Weilan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Weilan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A32000000000000000000001 /* StatisticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsTests.swift; sourceTree = "<group>"; };
+		A33000000000000000000002 /* WeilanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WeilanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A21000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A31000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000001 /* WeilanApp.swift */,
+				A10000000000000000000010 /* Models */,
+				A10000000000000000000011 /* Services */,
+				A10000000000000000000012 /* Components */,
+				A10000000000000000000013 /* Features */,
+				A12000000000000000000020 /* Info.plist */,
+				A30000000000000000000001 /* WeilanTests */,
+				A10000000000000000000003 /* Products */,
+			);
+			path = Weilan;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A13000000000000000000001 /* Weilan.app */,
+				A33000000000000000000002 /* WeilanTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000010 /* Models */ = {
+			isa = PBXGroup;
+			children = (A12000000000000000000002 /* Attack.swift */);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000011 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000003 /* DateFormatting.swift */,
+				A12000000000000000000004 /* Statistics.swift */,
+				A12000000000000000000013 /* AttackValidation.swift */,
+				A12000000000000000000015 /* ExportService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000012 /* Components */ = {
+			isa = PBXGroup;
+			children = (A12000000000000000000005 /* WeilanStyle.swift */);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000013 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000014 /* Today */,
+				A10000000000000000000015 /* History */,
+				A10000000000000000000016 /* Stats */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000014 /* Today */ = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000006 /* RootTabView.swift */,
+				A12000000000000000000007 /* TodayView.swift */,
+				A12000000000000000000008 /* StartAttackSheet.swift */,
+				A12000000000000000000009 /* UpdateAttackSheet.swift */,
+				A12000000000000000000014 /* BackfillAttackSheet.swift */,
+				A12000000000000000000016 /* EditAttackTimeSheet.swift */,
+			);
+			path = Today;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000015 /* History */ = {
+			isa = PBXGroup;
+			children = (
+				A12000000000000000000010 /* HistoryView.swift */,
+				A12000000000000000000011 /* AttackDetailView.swift */,
+			);
+			path = History;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000016 /* Stats */ = {
+			isa = PBXGroup;
+			children = (A12000000000000000000012 /* StatsView.swift */);
+			path = Stats;
+			sourceTree = "<group>";
+		};
+		A30000000000000000000001 /* WeilanTests */ = {
+			isa = PBXGroup;
+			children = (A32000000000000000000001 /* StatisticsTests.swift */);
+			path = ../WeilanTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A20000000000000000000001 /* Weilan */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A22000000000000000000001 /* Build configuration list for PBXNativeTarget "Weilan" */;
+			buildPhases = (
+				A21000000000000000000001 /* Sources */,
+				A21000000000000000000002 /* Frameworks */,
+				A21000000000000000000003 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Weilan;
+			productName = Weilan;
+			productReference = A13000000000000000000001 /* Weilan.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A30000000000000000000002 /* WeilanTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A32000000000000000000002 /* Build configuration list for PBXNativeTarget "WeilanTests" */;
+			buildPhases = (
+				A31000000000000000000003 /* Sources */,
+				A31000000000000000000002 /* Frameworks */,
+				A31000000000000000000004 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (A30000000000000000000003 /* PBXTargetDependency */);
+			name = WeilanTests;
+			productName = WeilanTests;
+			productReference = A33000000000000000000002 /* WeilanTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A20000000000000000000001 = {CreatedOnToolsVersion = 16.0; };
+					A30000000000000000000002 = {CreatedOnToolsVersion = 16.0; TestTargetID = A20000000000000000000001; };
+				};
+			};
+			buildConfigurationList = A10000000000000000000030 /* Build configuration list for PBXProject "Weilan" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, zh-Hans);
+			mainGroup = A10000000000000000000002;
+			productRefGroup = A10000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A20000000000000000000001 /* Weilan */,
+				A30000000000000000000002 /* WeilanTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A21000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A31000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A21000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11000000000000000000001 /* WeilanApp.swift in Sources */,
+				A11000000000000000000002 /* Attack.swift in Sources */,
+				A11000000000000000000003 /* DateFormatting.swift in Sources */,
+				A11000000000000000000004 /* Statistics.swift in Sources */,
+				A11000000000000000000005 /* WeilanStyle.swift in Sources */,
+				A11000000000000000000006 /* RootTabView.swift in Sources */,
+				A11000000000000000000007 /* TodayView.swift in Sources */,
+				A11000000000000000000008 /* StartAttackSheet.swift in Sources */,
+				A11000000000000000000009 /* UpdateAttackSheet.swift in Sources */,
+				A11000000000000000000010 /* HistoryView.swift in Sources */,
+				A11000000000000000000011 /* AttackDetailView.swift in Sources */,
+				A11000000000000000000012 /* StatsView.swift in Sources */,
+				A11000000000000000000014 /* AttackValidation.swift in Sources */,
+				A11000000000000000000015 /* BackfillAttackSheet.swift in Sources */,
+				A11000000000000000000016 /* ExportService.swift in Sources */,
+				A11000000000000000000017 /* EditAttackTimeSheet.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A31000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A31000000000000000000001 /* StatisticsTests.swift in Sources */);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A30000000000000000000003 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A20000000000000000000001 /* Weilan */;
+			targetProxy = A33000000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000031 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				INFOPLIST_FILE = Weilan/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.weilan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A10000000000000000000032 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				INFOPLIST_FILE = Weilan/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.weilan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A22000000000000000000011 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.weilan.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Weilan.app/Weilan";
+			};
+			name = Debug;
+		};
+		A22000000000000000000012 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.weilan.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Weilan.app/Weilan";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000030 /* Build configuration list for PBXProject "Weilan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000031 /* Debug */,
+				A10000000000000000000032 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A22000000000000000000001 /* Build configuration list for PBXNativeTarget "Weilan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000031 /* Debug */,
+				A10000000000000000000032 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A32000000000000000000002 /* Build configuration list for PBXNativeTarget "WeilanTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A22000000000000000000011 /* Debug */,
+				A22000000000000000000012 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A10000000000000000000001 /* Project object */;
+}

@@ -941,6 +941,14 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+
+    .history-item:hover {
+      background: #1b1921;
+      border-color: #57477a;
+      transform: translateY(-1px);
     }
 
     .doc-icon-box {
@@ -972,6 +980,154 @@
     .banner-sub {
       font-size: 12px;
       color: #9491a1;
+    }
+
+    .history-detail-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: rgba(6, 6, 8, 0.58);
+    }
+
+    .history-detail-panel {
+      max-height: 78%;
+      overflow: auto;
+      background: #141418;
+      border: 1px solid #393445;
+      border-radius: 28px 28px 0 0;
+      padding: 18px 18px 24px;
+      box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.42);
+    }
+
+    .history-detail-grabber {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: #5d5967;
+      margin: 0 auto 16px;
+    }
+
+    .history-detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .history-detail-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #eeeaf8;
+    }
+
+    .history-detail-muted {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #9692a4;
+    }
+
+    .history-detail-close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #373440;
+      border-radius: 50%;
+      background: #211f26;
+      color: #d3cfdf;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .history-detail-card {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #1d1a25;
+      border: 1px solid #342d46;
+    }
+
+    .history-detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 13px;
+      color: #aaa6b7;
+    }
+
+    .history-detail-row strong {
+      color: #ece8f4;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .history-detail-action {
+      width: 100%;
+      height: 48px;
+      margin-top: 14px;
+      border: 1px solid #836eb9;
+      border-radius: 15px;
+      background: #47396b;
+      color: #f7f4ff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-detail-action.secondary {
+      margin-top: 9px;
+      background: #211f27;
+      border-color: #3e394b;
+      color: #c7c2d4;
+    }
+
+    .history-edit-title {
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #e8e4f2;
+    }
+
+    .history-edit-pain {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .history-edit-pain button {
+      height: 38px;
+      border: 1px solid #383348;
+      border-radius: 11px;
+      background: #211f29;
+      color: #bdb8cc;
+      cursor: pointer;
+    }
+
+    .history-edit-pain button.selected {
+      background: #bca6f6;
+      border-color: #cdbbfa;
+      color: #1d1729;
+      font-weight: 700;
+    }
+
+    .history-edit-input {
+      width: 100%;
+      height: 42px;
+      margin-top: 8px;
+      padding: 0 12px;
+      border: 1px solid #383348;
+      border-radius: 11px;
+      outline: none;
+      background: #211f29;
+      color: #e8e4f2;
+      font: inherit;
+    }
+
+    .history-edit-input:focus {
+      border-color: #9b85d6;
     }
 
     .period-toggle {
@@ -1776,7 +1932,7 @@
               <div class="section-overline">最近发作</div>
 
               <div class="history-list">
-                <div class="history-item">
+                <div class="history-item" role="button" tabindex="0" onclick="openHistoryDetail(0)" onkeydown="if(event.key === 'Enter' || event.key === ' ') openHistoryDetail(0)">
                   <div class="doc-icon-box">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
                   </div>
@@ -1787,7 +1943,7 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#787585" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
                 </div>
 
-                <div class="history-item">
+                <div class="history-item" role="button" tabindex="0" onclick="openHistoryDetail(1)" onkeydown="if(event.key === 'Enter' || event.key === ' ') openHistoryDetail(1)">
                   <div class="doc-icon-box">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
                   </div>
@@ -1798,7 +1954,7 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#787585" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
                 </div>
 
-                <div class="history-item">
+                <div class="history-item" role="button" tabindex="0" onclick="openHistoryDetail(2)" onkeydown="if(event.key === 'Enter' || event.key === ' ') openHistoryDetail(2)">
                   <div class="doc-icon-box">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>
                   </div>
@@ -1930,6 +2086,33 @@
 
               <div class="card" style="padding:14px 16px;">
                 <div class="row-between">
+                  <span class="field-title" style="font-size:15px;">Apple Watch 健康摘要</span>
+                  <span style="font-size:12px;color:#8ce0ba;font-weight:500;">伴随数据</span>
+                </div>
+                <div class="stats-kpi-grid" style="margin-top:12px;">
+                  <div>
+                    <span class="muted-xs">昨夜睡眠</span>
+                    <div><span class="kpi-num">7h 42m</span></div>
+                    <span class="muted-xs">按醒来日期归属</span>
+                  </div>
+                  <div style="border-left:1px solid #222228;padding-left:10px;">
+                    <span class="muted-xs">静息心率</span>
+                    <div><span class="kpi-num">58</span> <span class="muted-xs">bpm</span></div>
+                    <span class="muted-xs">近 7 天平均</span>
+                  </div>
+                  <div style="border-left:1px solid #222228;padding-left:10px;">
+                    <span class="muted-xs">HRV</span>
+                    <div><span class="kpi-num">42</span> <span class="muted-xs">ms</span></div>
+                    <span class="muted-xs">近 7 天平均</span>
+                  </div>
+                </div>
+                <p style="font-size:12px;color:#9794a3;margin-top:10px;line-height:18px;">
+                  原型数据仅用于展示。正式版本会在获得 HealthKit 授权后读取，缺少数据时不会影响发作记录。
+                </p>
+              </div>
+
+              <div class="card" style="padding:14px 16px;">
+                <div class="row-between">
                   <span class="field-title" style="font-size:15px;">用药统计</span>
                   <span style="font-size:12px;color:#8ce0ba;">本月 3 / 10 天安全线</span>
                 </div>
@@ -1995,8 +2178,16 @@
       seconds: 18 * 60 + 42,
       painLevel: 3,
       meds: new Set(["布洛芬 400mg"]),
-      triggers: new Set(["睡眠不足"])
+      triggers: new Set(["睡眠不足"]),
+      historyIndex: null,
+      historyEditPain: 3
     };
+
+    const HISTORY_RECORDS = [
+      { date: "12月18日 08:10", pain: 3, medication: "布洛芬 400mg", trigger: "睡眠不足", duration: "2 小时", updated: false },
+      { date: "12月14日 19:35", pain: 2, medication: "未用药", trigger: "工作压力", duration: "45 分钟", updated: false },
+      { date: "12月06日 10:15", pain: 4, medication: "利扎曲普坦", trigger: "睡眠不足", duration: "2.5 小时", updated: false }
+    ];
 
     function showToast(msg) {
       const el = document.getElementById("toastTip");
@@ -2054,7 +2245,108 @@
       if (sourceScreen) {
         mount.appendChild(sourceScreen.cloneNode(true));
         resetTags(mount, screenKey === "update-sheet");
+        syncHistoryDom(mount);
       }
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function syncHistoryDom(root) {
+      root.querySelectorAll(".history-item").forEach((item, index) => {
+        const record = HISTORY_RECORDS[index];
+        if (!record) return;
+        const title = item.querySelector(".banner-title");
+        const subtitle = item.querySelector(".banner-sub");
+        if (title) title.textContent = record.date;
+        if (subtitle) subtitle.textContent = record.pain + " 级 · " + record.medication + " · 持续 " + record.duration;
+      });
+    }
+
+    function historyDetailMarkup(index) {
+      const record = HISTORY_RECORDS[index];
+      const updatedText = record.updated ? "刚刚更新，已保留为最新记录" : "已保存的历史记录";
+      return '<div class="history-detail-header">' +
+        '<div><div class="history-detail-title">' + escapeHtml(record.date) + '</div>' +
+        '<div class="history-detail-muted">' + updatedText + '</div></div>' +
+        '<button class="history-detail-close" type="button" onclick="closeHistoryDetail()">×</button></div>' +
+        '<div class="history-detail-card">' +
+        '<div class="history-detail-row"><span>疼痛峰值</span><strong>' + record.pain + ' 级 · ' + PAIN_LABELS[record.pain] + '</strong></div>' +
+        '<div class="history-detail-row"><span>持续时间</span><strong>' + escapeHtml(record.duration) + '</strong></div>' +
+        '<div class="history-detail-row"><span>药物</span><strong>' + escapeHtml(record.medication) + '</strong></div>' +
+        '<div class="history-detail-row"><span>诱因</span><strong>' + escapeHtml(record.trigger) + '</strong></div></div>' +
+        '<button class="history-detail-action" type="button" onclick="startHistoryEdit(' + index + ')">更新这次记录</button>' +
+        '<button class="history-detail-action secondary" type="button" onclick="closeHistoryDetail()">返回历史记录</button>';
+    }
+
+    function historyEditMarkup(index) {
+      const record = HISTORY_RECORDS[index];
+      const painButtons = [1, 2, 3, 4, 5].map(level => {
+        const selected = level === state.historyEditPain ? " selected" : "";
+        return '<button type="button" data-pain="' + level + '" class="' + selected.trim() + '" onclick="setHistoryEditPain(' + level + ')">' + level + '</button>';
+      }).join("");
+      return '<div class="history-detail-header">' +
+        '<div><div class="history-detail-title">更新这次发作</div>' +
+        '<div class="history-detail-muted">' + escapeHtml(record.date) + '</div></div>' +
+        '<button class="history-detail-close" type="button" onclick="closeHistoryDetail()">×</button></div>' +
+        '<div class="history-edit-title">疼痛等级</div>' +
+        '<div class="history-edit-pain">' + painButtons + '</div>' +
+        '<label class="history-edit-title" for="history-medication-input">药物</label>' +
+        '<input id="history-medication-input" class="history-edit-input" value="' + escapeHtml(record.medication) + '" />' +
+        '<label class="history-edit-title" for="history-trigger-input">诱因</label>' +
+        '<input id="history-trigger-input" class="history-edit-input" value="' + escapeHtml(record.trigger) + '" />' +
+        '<button class="history-detail-action" type="button" onclick="saveHistoryEdit(' + index + ')">保存更新</button>' +
+        '<button class="history-detail-action secondary" type="button" onclick="openHistoryDetail(' + index + ')">取消</button>';
+    }
+
+    function openHistoryDetail(index) {
+      state.historyIndex = index;
+      if (state.mode !== "interactive") {
+        switchViewMode("interactive");
+      } else {
+        renderInteractiveScreen("history");
+      }
+      const phone = document.querySelector("#interactivePhoneMount .ios-screen");
+      if (!phone) return;
+      const overlay = document.createElement("div");
+      overlay.className = "history-detail-overlay";
+      overlay.innerHTML = '<div class="history-detail-panel">' + historyDetailMarkup(index) + '</div>';
+      overlay.addEventListener("click", event => {
+        if (event.target === overlay) closeHistoryDetail();
+      });
+      phone.appendChild(overlay);
+    }
+
+    function startHistoryEdit(index) {
+      state.historyIndex = index;
+      state.historyEditPain = HISTORY_RECORDS[index].pain;
+      const panel = document.querySelector("#interactivePhoneMount .history-detail-panel");
+      if (panel) panel.innerHTML = historyEditMarkup(index);
+    }
+
+    function setHistoryEditPain(level) {
+      state.historyEditPain = level;
+      document.querySelectorAll("#interactivePhoneMount .history-edit-pain button").forEach(button => {
+        button.classList.toggle("selected", Number(button.dataset.pain) === level);
+      });
+    }
+
+    function saveHistoryEdit(index) {
+      const record = HISTORY_RECORDS[index];
+      record.pain = state.historyEditPain;
+      record.medication = document.getElementById("history-medication-input")?.value.trim() || "未记录";
+      record.trigger = document.getElementById("history-trigger-input")?.value.trim() || "未记录";
+      record.updated = true;
+      syncHistoryDom(document.querySelector("#interactivePhoneMount"));
+      showToast("历史记录已更新");
+      openHistoryDetail(index);
+    }
+
+    function closeHistoryDetail() {
+      document.querySelector("#interactivePhoneMount .history-detail-overlay")?.remove();
     }
 
     function selectPain(level) {
