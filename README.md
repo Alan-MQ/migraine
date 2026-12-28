@@ -9,8 +9,9 @@
 - 历史页：按日期点进详情、更新记录、修正时间、删除记录
 - 历史页可以主动导出 JSON 文件，便于备份；导出文件包含健康信息
 - 统计页：近 30 天/近 3 个月的次数、平均时长、平均峰值疼痛、每日柱状图和标签统计
-- 数据只保存在设备本地，天气卡暂时是后续功能的占位
-- Apple Watch/HealthKit：开发计划已加入，当前 HTML 只展示原型卡片，App 尚未读取真实健康数据
++ 数据只保存在设备本地，天气卡暂时是后续功能的占位
++ 天气：已接入 WeatherKit 当前天气，读取定位后显示气压、湿度、气温，并把每次成功读取的气压快照保存在本机用于 12 小时趋势
++ Apple Watch/HealthKit：开发计划已加入，当前 HTML 只展示原型卡片，App 尚未读取真实健康数据
 
 ### 运行工程
 
@@ -19,4 +20,6 @@
 3. 在 Signing & Capabilities 中选择你的 Apple Developer Team，先运行 iPhone Simulator。
 4. 确认开始记录、强制退出后恢复计时、完成、补记和删除流程。
 
-项目源码按 `Models`、`Services`、`Components` 和 `Features` 组织。统计逻辑位于 `Weilan/Services/Statistics.swift`，固定数据测试位于 `WeilanTests/StatisticsTests.swift`。
+ 项目源码按 Models、Services、Components 和 Features 组织。统计逻辑位于 Weilan/Services/Statistics.swift，固定数据测试位于 WeilanTests/StatisticsTests.swift。
+
+天气功能需要在 Xcode 的 Signing & Capabilities 中启用 WeatherKit，并允许定位。WeatherKit 是 Apple 系统服务，但需要 Apple Developer 账号、有效的 WeatherKit entitlement 和服务额度；拒绝定位或天气请求失败时不影响发作记录。

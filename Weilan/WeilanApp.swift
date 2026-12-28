@@ -7,7 +7,7 @@ struct WeilanApp: App {
         WindowGroup {
             RootTabView()
         }
-        .modelContainer(for: [Attack.self, AttackEntry.self])
+        .modelContainer(for: [Attack.self, AttackEntry.self, WeatherSnapshot.self])
     }
 }
 

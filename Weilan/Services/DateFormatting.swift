@@ -27,9 +27,9 @@ enum DateFormatting {
         let totalMinutes = max(0, Int(interval / 60))
         let hours = totalMinutes / 60
         let minutes = totalMinutes % 60
-        if hours == 0 { return "(minutes) 分钟" }
-        if minutes == 0 { return "(hours) 小时" }
-        return "(hours) 小时 (minutes) 分钟"
+        if hours == 0 { return "\(minutes) 分钟" }
+        if minutes == 0 { return "\(hours) 小时" }
+        return "\(hours) 小时 \(minutes) 分钟"
     }
 
     static func relativeDay(_ date: Date, calendar: Calendar = .current) -> String {

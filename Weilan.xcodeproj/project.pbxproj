@@ -23,6 +23,8 @@
 		A11000000000000000000015 /* BackfillAttackSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000014 /* BackfillAttackSheet.swift */; };
 		A11000000000000000000016 /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000015 /* ExportService.swift */; };
 		A11000000000000000000017 /* EditAttackTimeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000016 /* EditAttackTimeSheet.swift */; };
+		A11000000000000000000018 /* WeatherSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000017 /* WeatherSnapshot.swift */; };
+		A11000000000000000000019 /* WeatherKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000018 /* WeatherKitService.swift */; };
 		A31000000000000000000001 /* StatisticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32000000000000000000001 /* StatisticsTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -53,6 +55,9 @@
 		A12000000000000000000014 /* BackfillAttackSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackfillAttackSheet.swift; sourceTree = "<group>"; };
 		A12000000000000000000015 /* ExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportService.swift; sourceTree = "<group>"; };
 		A12000000000000000000016 /* EditAttackTimeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditAttackTimeSheet.swift; sourceTree = "<group>"; };
+		A12000000000000000000017 /* WeatherSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherSnapshot.swift; sourceTree = "<group>"; };
+		A12000000000000000000018 /* WeatherKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherKitService.swift; sourceTree = "<group>"; };
+		A12000000000000000000019 /* Weilan.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Weilan.entitlements; sourceTree = "<group>"; };
 		A12000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A13000000000000000000001 /* Weilan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Weilan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A32000000000000000000001 /* StatisticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsTests.swift; sourceTree = "<group>"; };
@@ -86,6 +91,7 @@
 				A10000000000000000000012 /* Components */,
 				A10000000000000000000013 /* Features */,
 				A12000000000000000000020 /* Info.plist */,
+				A12000000000000000000019 /* Weilan.entitlements */,
 				A30000000000000000000001 /* ../WeilanTests */,
 				A10000000000000000000003 /* Products */,
 			);
@@ -105,6 +111,7 @@
 			isa = PBXGroup;
 			children = (
 				A12000000000000000000002 /* Attack.swift */,
+				A12000000000000000000017 /* WeatherSnapshot.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -116,6 +123,7 @@
 				A12000000000000000000004 /* Statistics.swift */,
 				A12000000000000000000013 /* AttackValidation.swift */,
 				A12000000000000000000015 /* ExportService.swift */,
+				A12000000000000000000018 /* WeatherKitService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -290,6 +298,8 @@
 				A11000000000000000000015 /* BackfillAttackSheet.swift in Sources */,
 				A11000000000000000000016 /* ExportService.swift in Sources */,
 				A11000000000000000000017 /* EditAttackTimeSheet.swift in Sources */,
+				A11000000000000000000018 /* WeatherSnapshot.swift in Sources */,
+				A11000000000000000000019 /* WeatherKitService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -324,6 +334,7 @@
 				DEVELOPMENT_TEAM = P3W73V75SC;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
+				CODE_SIGN_ENTITLEMENTS = Weilan/Weilan.entitlements;
 				INFOPLIST_FILE = Weilan/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.weilan;
@@ -345,6 +356,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = P3W73V75SC;
+				CODE_SIGN_ENTITLEMENTS = Weilan/Weilan.entitlements;
 				INFOPLIST_FILE = Weilan/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.weilan;

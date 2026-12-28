@@ -1,15 +1,20 @@
 import SwiftUI
 import SwiftData
+import Charts
 
 struct TodayView: View {
     @Environment(\.modelContext) private var modelContext
+    @StateObject private var weatherService = WeilanWeatherService()
     @Query(filter: #Predicate<Attack> { $0.endedAt == nil }, sort: \Attack.startedAt, order: .reverse)
     private var activeAttacks: [Attack]
     @Query(sort: \Attack.startedAt, order: .reverse)
     private var allAttacks: [Attack]
+    @Query(sort: \WeatherSnapshot.sampledAt, order: .reverse)
+    private var weatherSnapshots: [WeatherSnapshot]
 
     @State private var showingStartSheet = false
     @State private var showingBackfillSheet = false
+    @State private var showingActiveDetail = false
     @State private var showingError = false
     @State private var errorMessage = ""
 
@@ -20,7 +25,7 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
-                    weatherPlaceholder
+                    weatherCard
 
                     if let activeAttack {
                         ActiveAttackCard(attack: activeAttack)
@@ -35,6 +40,9 @@ struct TodayView: View {
             }
             .background(WeilanStyle.background.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) { actionBar }
+            .task {
+                weatherService.start(using: modelContext)
+            }
             .sheet(isPresented: $showingStartSheet) {
                 StartAttackSheet { draft in
                     createAttack(from: draft)
@@ -48,6 +56,15 @@ struct TodayView: View {
                 }
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showingActiveDetail) {
+                if let activeAttack {
+                    NavigationStack {
+                        AttackDetailView(attack: activeAttack)
+                    }
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                }
             }
             .alert("保存失败", isPresented: $showingError) {
                 Button("知道了", role: .cancel) { }
@@ -74,24 +91,132 @@ struct TodayView: View {
         }
     }
 
-    private var weatherPlaceholder: some View {
-        WeilanCard {
-            HStack {
-                Image(systemName: "cloud.sun.fill")
-                    .font(.title2)
-                    .foregroundStyle(WeilanStyle.secondary)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("天气实况")
-                        .font(.subheadline.weight(.semibold))
-                    Text("天气功能将在后续版本加入")
-                        .font(.caption)
-                        .foregroundStyle(WeilanStyle.muted)
+    private var weatherCard: some View {
+        WeilanCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    Label("天气实况", systemImage: weatherService.reading.map { $0.symbolName } ?? "cloud.sun.fill")
+                        .font(.headline)
+                        .foregroundStyle(WeilanStyle.secondary)
+                    Spacer()
+                    if weatherService.isLoading {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else if let pressureChange {
+                        Text(pressureChange <= 0 ? "气压下降 · 注意休息" : "气压上升")
+                            .font(.caption)
+                            .foregroundStyle(pressureChange <= 0 ? WeilanStyle.warning : WeilanStyle.positive)
+                    } else {
+                        Button("刷新") { weatherService.refresh() }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(WeilanStyle.primary)
+                    }
                 }
-                Spacer()
-                Text("—")
-                    .font(.title3.weight(.semibold))
+
+                if let reading = weatherService.reading {
+                    HStack(spacing: 0) {
+                        weatherMetric(title: "气压", value: String(format: "%.0f", reading.pressureHPA), unit: "hPa", detail: pressureDeltaText)
+                        Divider().frame(height: 48).overlay(WeilanStyle.elevatedCard)
+                        weatherMetric(title: "湿度", value: String(format: "%.0f", reading.humidityPercent), unit: "%")
+                        Divider().frame(height: 48).overlay(WeilanStyle.elevatedCard)
+                        weatherMetric(title: "气温", value: String(format: "%.0f", reading.temperatureCelsius), unit: "°C")
+                    }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("过去 12 小时气压趋势")
+                            .font(.caption)
+                            .foregroundStyle(WeilanStyle.muted)
+                        pressureChart
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(weatherService.errorMessage ?? "正在获取当前位置的天气")
+                            .font(.subheadline)
+                            .foregroundStyle(WeilanStyle.muted)
+                        if weatherService.errorMessage != nil {
+                            Button("重新获取天气") { weatherService.refresh() }
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(WeilanStyle.primary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func weatherMetric(title: String, value: String, unit: String, detail: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(WeilanStyle.muted)
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value)
+                    .font(.system(size: 24, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white)
+                Text(unit)
+                    .font(.caption)
                     .foregroundStyle(WeilanStyle.muted)
             }
+            if let detail {
+                Text(detail)
+                    .font(.caption2)
+                    .foregroundStyle(WeilanStyle.warning)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
+    }
+
+    private var pressureSnapshots: [WeatherSnapshot] {
+        let cutoff = Date.now.addingTimeInterval(-12 * 60 * 60)
+        return weatherSnapshots
+            .filter { $0.sampledAt >= cutoff }
+            .sorted { $0.sampledAt < $1.sampledAt }
+    }
+
+    private var pressureChange: Double? {
+        guard let latest = weatherService.reading else { return nil }
+        let cutoff = latest.sampledAt.addingTimeInterval(-6 * 60 * 60)
+        guard let older = weatherSnapshots
+            .filter({ $0.sampledAt <= cutoff })
+            .max(by: { $0.sampledAt < $1.sampledAt }) else { return nil }
+        return latest.pressureHPA - older.pressureHPA
+    }
+
+    private var pressureDeltaText: String? {
+        guard let pressureChange else { return nil }
+        let arrow = pressureChange <= 0 ? "↓" : "↑"
+        return "\(arrow) \(String(format: "%.1f", abs(pressureChange))) hPa（6小时）"
+    }
+
+    @ViewBuilder
+    private var pressureChart: some View {
+        if pressureSnapshots.count >= 2 {
+            Chart(pressureSnapshots) { snapshot in
+                LineMark(
+                    x: .value("时间", snapshot.sampledAt),
+                    y: .value("气压", snapshot.pressureHPA)
+                )
+                .foregroundStyle(WeilanStyle.warning)
+                .interpolationMethod(.catmullRom)
+                PointMark(
+                    x: .value("时间", snapshot.sampledAt),
+                    y: .value("气压", snapshot.pressureHPA)
+                )
+                .foregroundStyle(WeilanStyle.warning)
+            }
+            .chartXAxis(.hidden)
+            .chartYAxis(.hidden)
+            .frame(height: 52)
+            .padding(.horizontal, 4)
+            .background(WeilanStyle.background, in: RoundedRectangle(cornerRadius: 8))
+        } else {
+            Text("天气数据会在打开 App 时逐步积累")
+                .font(.caption2)
+                .foregroundStyle(WeilanStyle.muted)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .center)
+                .background(WeilanStyle.background, in: RoundedRectangle(cornerRadius: 8))
         }
     }
 
@@ -110,32 +235,79 @@ struct TodayView: View {
     }
 
     private var actionBar: some View {
-        HStack(spacing: 12) {
+        VStack(alignment: .trailing, spacing: 10) {
             Button {
                 showingBackfillSheet = true
             } label: {
                 Label("补记发作", systemImage: "calendar.badge.plus")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(WeilanStyle.secondary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(WeilanStyle.elevatedCard, in: RoundedRectangle(cornerRadius: 14))
+                    .padding(.horizontal, 14)
+                    .frame(height: 38)
+                    .background(WeilanStyle.elevatedCard, in: Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(activeAttack != nil)
 
-            Button {
-                showingStartSheet = true
-            } label: {
-                Text(activeAttack == nil ? "立即记录" : "记录已在进行")
-                    .font(.headline)
-                    .foregroundStyle(WeilanStyle.background)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 48)
-                    .background(activeAttack == nil ? WeilanStyle.primary : WeilanStyle.muted, in: RoundedRectangle(cornerRadius: 14))
+            if let activeAttack {
+                Button {
+                    showingActiveDetail = true
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "waveform.path.ecg")
+                            .font(.title3)
+                            .foregroundStyle(WeilanStyle.primary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                Text("正在发作")
+                                    .font(.headline)
+                                TimelineView(.periodic(from: .now, by: 1)) { context in
+                                    Text(DateFormatting.duration(context.date.timeIntervalSince(activeAttack.startedAt)))
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(WeilanStyle.secondary)
+                                }
+                            }
+                            Text("点击进入更新记录或完成本次发作")
+                                .font(.caption)
+                                .foregroundStyle(WeilanStyle.muted)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(WeilanStyle.secondary)
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+                    .background(WeilanStyle.elevatedCard, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            } else {
+                Button {
+                    showingStartSheet = true
+                } label: {
+                    HStack(spacing: 14) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("立即记录")
+                                .font(.title3.weight(.bold))
+                            Text("记录疼痛等级、药物和诱因，开始发作计时")
+                                .font(.caption)
+                                .foregroundStyle(WeilanStyle.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "plus")
+                            .font(.title3.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .foregroundStyle(WeilanStyle.secondary)
+                            .background(WeilanStyle.elevatedCard, in: RoundedRectangle(cornerRadius: 14))
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
+                    .background(WeilanStyle.primary.opacity(0.28), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .stroke(WeilanStyle.primary.opacity(0.55), lineWidth: 1)
+                    }
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            .disabled(activeAttack != nil)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
