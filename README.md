@@ -22,4 +22,11 @@
 
 项目源码按 Models、Services、Components 和 Features 组织。统计逻辑位于 Weilan/Services/Statistics.swift，固定数据测试位于 WeilanTests/StatisticsTests.swift。
 
-天气功能需要在 Xcode 的 Signing & Capabilities 中启用 WeatherKit，并允许定位。WeatherKit 是 Apple 系统服务，但需要 Apple Developer 账号、有效的 WeatherKit entitlement 和服务额度；拒绝定位或天气请求失败时不影响发作记录。
+天气功能需要在 Xcode 的 Signing & Capabilities 中启用 WeatherKit，并允许定位。WeatherKit 是 Apple 系统服务，但需要 Apple Developer Program 账号、有效的 WeatherKit entitlement 和服务额度；拒绝定位或天气请求失败时不影响发作记录。
+
+如果页面显示 “WeatherKit 未授权”：
+
+1. 登录 Apple Developer 网站的 Certificates, Identifiers & Profiles。
+2. 找到 App ID com.example.weilan，打开 Capabilities，启用 WeatherKit 并保存。
+3. 在 Xcode 的 Weilan target → Signing & Capabilities 中确认 Team、Bundle Identifier 和 WeatherKit 都已启用。
+4. 重新连接设备，执行 Product → Clean Build Folder，删除手机上的旧 App 后再运行，让 Xcode 重新生成 provisioning profile。

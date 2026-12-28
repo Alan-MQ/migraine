@@ -121,8 +121,17 @@ final class WeilanWeatherService: NSObject, ObservableObject, CLLocationManagerD
             isLoading = false
         } catch {
             isLoading = false
-            errorMessage = "天气获取失败：\(error.localizedDescription)"
+            errorMessage = friendlyWeatherError(error)
         }
+    }
+
+    private func friendlyWeatherError(_ error: Error) -> String {
+        let message = error.localizedDescription
+        if message.localizedCaseInsensitiveContains("authentication token") ||
+                message.localizedCaseInsensitiveContains("weatherkit") {
+            return "WeatherKit 未授权：请在 Xcode 开启 WeatherKit，并在 Apple Developer 后台为此 Bundle ID 开启 WeatherKit"
+        }
+        return "天气获取失败：\(message)"
     }
 
     private func saveSnapshot(_ reading: WeatherReading) {
