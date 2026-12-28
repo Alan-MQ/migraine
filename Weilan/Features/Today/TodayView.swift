@@ -314,7 +314,12 @@ struct TodayView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(.ultraThinMaterial)
+        .background(WeilanStyle.background)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(WeilanStyle.elevatedCard)
+                .frame(height: 1)
+        }
         .onChange(of: showingActiveDetail) { _, isPresented in
             if !isPresented {
                 activeDetailAttack = nil
