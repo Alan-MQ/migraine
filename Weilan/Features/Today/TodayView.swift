@@ -15,6 +15,7 @@ struct TodayView: View {
     @State private var showingStartSheet = false
     @State private var showingBackfillSheet = false
     @State private var showingActiveDetail = false
+    @State private var activeDetailAttack: Attack?
     @State private var showingError = false
     @State private var errorMessage = ""
 
@@ -58,9 +59,9 @@ struct TodayView: View {
                 .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showingActiveDetail) {
-                if let activeAttack {
+                if let activeDetailAttack {
                     NavigationStack {
-                        AttackDetailView(attack: activeAttack)
+                        AttackDetailView(attack: activeDetailAttack)
                     }
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
@@ -133,6 +134,7 @@ struct TodayView: View {
                         Text(weatherService.errorMessage ?? "正在获取当前位置的天气")
                             .font(.subheadline)
                             .foregroundStyle(WeilanStyle.muted)
+                            .lineLimit(3)
                         if weatherService.errorMessage != nil {
                             Button("重新获取天气") { weatherService.refresh() }
                                 .font(.subheadline.weight(.semibold))
@@ -250,6 +252,7 @@ struct TodayView: View {
 
             if let activeAttack {
                 Button {
+                    activeDetailAttack = activeAttack
                     showingActiveDetail = true
                 } label: {
                     HStack(spacing: 14) {
@@ -312,6 +315,11 @@ struct TodayView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
         .background(.ultraThinMaterial)
+        .onChange(of: showingActiveDetail) { _, isPresented in
+            if !isPresented {
+                activeDetailAttack = nil
+            }
+        }
     }
 
     private func createAttack(from draft: EntryDraft) {

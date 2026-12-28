@@ -84,6 +84,7 @@ struct AttackDetailView: View {
             if let latest = attack.latestEntry {
                 UpdateAttackSheet(entry: latest) { draft in
                     appendEntry(draft)
+                    showingUpdateSheet = false
                 }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
@@ -195,6 +196,7 @@ struct AttackDetailView: View {
         attack.endedAt = .now
         do {
             try modelContext.save()
+            dismiss()
         } catch {
             reportError(error)
         }

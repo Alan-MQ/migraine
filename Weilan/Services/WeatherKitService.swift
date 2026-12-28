@@ -42,7 +42,11 @@ final class WeilanWeatherService: NSObject, ObservableObject, CLLocationManagerD
 
         switch locationManager.authorizationStatus {
         case .authorizedAlways, .authorizedWhenInUse:
-            locationManager.requestLocation()
+            if let location = locationManager.location {
+                Task { await loadWeather(for: location) }
+            } else {
+                locationManager.requestLocation()
+            }
         case .notDetermined:
             locationManager.requestWhenInUseAuthorization()
         case .denied, .restricted:
@@ -71,7 +75,7 @@ final class WeilanWeatherService: NSObject, ObservableObject, CLLocationManagerD
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         isLoading = false
-        errorMessage = "定位失败，请检查定位服务"
+        errorMessage = "定位失败：\(error.localizedDescription)"
     }
 
     private func loadWeather(for location: CLLocation) async {
@@ -91,7 +95,7 @@ final class WeilanWeatherService: NSObject, ObservableObject, CLLocationManagerD
             isLoading = false
         } catch {
             isLoading = false
-            errorMessage = "天气暂时不可用，请稍后重试"
+            errorMessage = "天气获取失败：\(error.localizedDescription)"
         }
     }
 
