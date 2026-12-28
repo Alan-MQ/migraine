@@ -1,8 +1,9 @@
 // !$*UTF8*$!
 {
 	archiveVersion = 1;
-	classes = {};
-	objectVersion = 77;
+	classes = {
+	};
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -23,7 +24,6 @@
 		A11000000000000000000016 /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000015 /* ExportService.swift */; };
 		A11000000000000000000017 /* EditAttackTimeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A12000000000000000000016 /* EditAttackTimeSheet.swift */; };
 		A31000000000000000000001 /* StatisticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32000000000000000000001 /* StatisticsTests.swift */; };
-		A11000000000000000000013 /* Weilan.app in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A13000000000000000000001 /* Weilan.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,20 +35,6 @@
 			remoteInfo = Weilan;
 		};
 /* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		A34000000000000000000001 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				A11000000000000000000013 /* Weilan.app in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A12000000000000000000001 /* WeilanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeilanApp.swift; sourceTree = "<group>"; };
@@ -77,19 +63,21 @@
 		A21000000000000000000002 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A31000000000000000000002 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A10000000000000000000002 = {
+		A10000000000000000000002 /* Weilan */ = {
 			isa = PBXGroup;
 			children = (
 				A12000000000000000000001 /* WeilanApp.swift */,
@@ -98,7 +86,7 @@
 				A10000000000000000000012 /* Components */,
 				A10000000000000000000013 /* Features */,
 				A12000000000000000000020 /* Info.plist */,
-				A30000000000000000000001 /* WeilanTests */,
+				A30000000000000000000001 /* ../WeilanTests */,
 				A10000000000000000000003 /* Products */,
 			);
 			path = Weilan;
@@ -115,7 +103,9 @@
 		};
 		A10000000000000000000010 /* Models */ = {
 			isa = PBXGroup;
-			children = (A12000000000000000000002 /* Attack.swift */);
+			children = (
+				A12000000000000000000002 /* Attack.swift */,
+			);
 			path = Models;
 			sourceTree = "<group>";
 		};
@@ -132,7 +122,9 @@
 		};
 		A10000000000000000000012 /* Components */ = {
 			isa = PBXGroup;
-			children = (A12000000000000000000005 /* WeilanStyle.swift */);
+			children = (
+				A12000000000000000000005 /* WeilanStyle.swift */,
+			);
 			path = Components;
 			sourceTree = "<group>";
 		};
@@ -170,13 +162,17 @@
 		};
 		A10000000000000000000016 /* Stats */ = {
 			isa = PBXGroup;
-			children = (A12000000000000000000012 /* StatsView.swift */);
+			children = (
+				A12000000000000000000012 /* StatsView.swift */,
+			);
 			path = Stats;
 			sourceTree = "<group>";
 		};
-		A30000000000000000000001 /* WeilanTests */ = {
+		A30000000000000000000001 /* ../WeilanTests */ = {
 			isa = PBXGroup;
-			children = (A32000000000000000000001 /* StatisticsTests.swift */);
+			children = (
+				A32000000000000000000001 /* StatisticsTests.swift */,
+			);
 			path = ../WeilanTests;
 			sourceTree = "<group>";
 		};
@@ -191,8 +187,10 @@
 				A21000000000000000000002 /* Frameworks */,
 				A21000000000000000000003 /* Resources */,
 			);
-			buildRules = ();
-			dependencies = ();
+			buildRules = (
+			);
+			dependencies = (
+			);
 			name = Weilan;
 			productName = Weilan;
 			productReference = A13000000000000000000001 /* Weilan.app */;
@@ -206,8 +204,11 @@
 				A31000000000000000000002 /* Frameworks */,
 				A31000000000000000000004 /* Resources */,
 			);
-			buildRules = ();
-			dependencies = (A30000000000000000000003 /* PBXTargetDependency */);
+			buildRules = (
+			);
+			dependencies = (
+				A30000000000000000000003 /* PBXTargetDependency */,
+			);
 			name = WeilanTests;
 			productName = WeilanTests;
 			productReference = A33000000000000000000002 /* WeilanTests.xctest */;
@@ -222,16 +223,25 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					A20000000000000000000001 = {CreatedOnToolsVersion = 16.0; };
-					A30000000000000000000002 = {CreatedOnToolsVersion = 16.0; TestTargetID = A20000000000000000000001; };
+					A20000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					A30000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A20000000000000000000001;
+					};
 				};
 			};
 			buildConfigurationList = A10000000000000000000030 /* Build configuration list for PBXProject "Weilan" */;
 			compatibilityVersion = "Xcode 15.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (en, Base, zh-Hans);
-			mainGroup = A10000000000000000000002;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = A10000000000000000000002 /* Weilan */;
 			productRefGroup = A10000000000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -246,13 +256,15 @@
 		A21000000000000000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A31000000000000000000004 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -284,7 +296,9 @@
 		A31000000000000000000003 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (A31000000000000000000001 /* StatisticsTests.swift in Sources */);
+			files = (
+				A31000000000000000000001 /* StatisticsTests.swift in Sources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
@@ -307,6 +321,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = P3W73V75SC;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				INFOPLIST_FILE = Weilan/Info.plist;
@@ -329,6 +344,7 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = P3W73V75SC;
 				INFOPLIST_FILE = Weilan/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.example.weilan;
