@@ -135,7 +135,7 @@ struct TodayView: View {
                             .font(.subheadline)
                             .foregroundStyle(WeilanStyle.muted)
                             .lineLimit(3)
-                        if weatherService.errorMessage != nil {
+                        if weatherService.errorMessage != nil && !weatherService.isLoading {
                             Button("重新获取天气") { weatherService.refresh() }
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(WeilanStyle.primary)

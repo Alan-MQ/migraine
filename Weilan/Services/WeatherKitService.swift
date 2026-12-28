@@ -22,6 +22,7 @@ final class WeilanWeatherService: NSObject, ObservableObject, CLLocationManagerD
     private let locationManager = CLLocationManager()
     private var modelContext: ModelContext?
     private var hasStarted = false
+    private var waitingForLocation = false
 
     override init() {
         super.init()
@@ -45,7 +46,7 @@ final class WeilanWeatherService: NSObject, ObservableObject, CLLocationManagerD
             if let location = locationManager.location {
                 Task { await loadWeather(for: location) }
             } else {
-                locationManager.requestLocation()
+                requestFreshLocation()
             }
         case .notDetermined:
             locationManager.requestWhenInUseAuthorization()
@@ -61,21 +62,46 @@ final class WeilanWeatherService: NSObject, ObservableObject, CLLocationManagerD
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         guard manager.authorizationStatus == .authorizedAlways ||
                 manager.authorizationStatus == .authorizedWhenInUse else { return }
-        manager.requestLocation()
+        requestFreshLocation()
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else {
-            isLoading = false
-            errorMessage = "没有获取到当前位置"
             return
         }
+        waitingForLocation = false
+        manager.stopUpdatingLocation()
         Task { await loadWeather(for: location) }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        if let locationError = error as? CLError, locationError.code == .locationUnknown {
+            errorMessage = "正在等待定位"
+            isLoading = true
+            beginLocationUpdates()
+            return
+        }
         isLoading = false
         errorMessage = "定位失败：\(error.localizedDescription)"
+    }
+
+    private func requestFreshLocation() {
+        waitingForLocation = false
+        locationManager.requestLocation()
+    }
+
+    private func beginLocationUpdates() {
+        guard !waitingForLocation else { return }
+        waitingForLocation = true
+        locationManager.startUpdatingLocation()
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            guard let self, self.waitingForLocation else { return }
+            self.waitingForLocation = false
+            self.locationManager.stopUpdatingLocation()
+            self.isLoading = false
+            self.errorMessage = "暂时无法获取位置，请稍后重试"
+        }
     }
 
     private func loadWeather(for location: CLLocation) async {
